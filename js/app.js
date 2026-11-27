@@ -191,6 +191,7 @@ if (setupKey) {
 applyTheme();
 loadSurgena();
 router();
+import("./intro.js").then((m) => m.runIntro()).catch(() => {});
 
 // Ask the browser to keep our data (important on iPad Safari)
 navigator.storage?.persist?.().catch(() => {});

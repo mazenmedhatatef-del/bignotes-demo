@@ -84,6 +84,14 @@ export async function render(el) {
         </div>
       </section>
 
+      <section class="card pad-lg" style="margin-top:16px">
+        <div class="row between wrap">
+          <div><h2 class="h3">Welcome intro</h2><p class="small faint">The launch animation · a short greeting once a day.</p></div>
+          <div class="row"><label class="switch"><input type="checkbox" id="dailyGreet" ${s.dailyGreeting !== false ? "checked" : ""} aria-label="Daily greeting"><span></span></label>
+          <button class="btn" id="replayIntro">${icon("play", 16)} Replay intro</button></div>
+        </div>
+      </section>
+
       <section class="card pad-lg stack" style="margin-top:16px">
         <h2 class="h3">Backup</h2>
         <p class="small faint">Everything lives on this iPad${usage ? ` (${usage})` : ""}. Export a backup now and then — or to move to another device.</p>
@@ -159,6 +167,8 @@ export async function render(el) {
         msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`;
       }
     };
+    $("#replayIntro", el).onclick = () => import("../intro.js").then((m) => m.runIntro({ force: true }));
+    $("#dailyGreet", el).onchange = (e) => settings.set({ dailyGreeting: e.target.checked });
     $("#exp", el).onclick = () => doExport(false);
     $("#expAll", el).onclick = () => doExport(true);
     $("#imp", el).onchange = async (e) => {
