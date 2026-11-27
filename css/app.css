@@ -2654,13 +2654,92 @@ kbd {
 .intro.play .intro-powered { animation: rise-in 0.8s ease 4.2s forwards; }
 .intro.is-short.play .intro-powered { animation-delay: 0.9s; }
 
-/* leaving: a circular portal that closes on the button */
-.intro.leaving {
-  animation: portal 0.85s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+/* launch: press → light bloom from the button → zoom through → app focuses in */
+.intro.launching .intro-go {
+  animation: none;
+  opacity: 1;
+  transform: scale(0.94);
+  box-shadow: 0 0 0 10px rgba(193, 232, 255, 0.18), 0 0 80px 10px rgba(193, 232, 255, 0.55);
+  transition: transform 0.18s cubic-bezier(0.3, 0, 0.2, 1), box-shadow 0.3s ease;
 }
-@keyframes portal {
-  from { clip-path: circle(150% at var(--cx) var(--cy)); }
-  to { clip-path: circle(0% at var(--cx) var(--cy)); }
+.intro.launching .intro-go svg {
+  transform: translateX(8px);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro.launching .intro-stage {
+  animation: zoom-through 0.9s cubic-bezier(0.55, 0, 0.1, 1) 0.12s forwards;
+}
+@keyframes zoom-through {
+  to { transform: scale(1.35); opacity: 0; filter: blur(14px); }
+}
+.intro.launching .intro-powered,
+.intro.launching .intro-bg {
+  transition: opacity 0.5s ease;
+  opacity: 0 !important;
+}
+/* soft, feathered light that spreads from the button */
+.intro-flash {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: 420vmax;
+  height: 420vmax;
+  margin: -210vmax 0 0 -210vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    #eaf7ff 8%,
+    #c1e8ff 20%,
+    rgba(125, 160, 202, 0.95) 34%,
+    rgba(84, 131, 179, 0.6) 42%,
+    rgba(84, 131, 179, 0) 50%
+  );
+  transform: scale(0);
+  opacity: 0.9;
+  will-change: transform;
+  animation: bloom 0.85s cubic-bezier(0.65, 0, 0.25, 1) 0.08s forwards;
+}
+@keyframes bloom {
+  60% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+.intro.dissolve {
+  animation: dissolve 0.58s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes dissolve {
+  to { opacity: 0; }
+}
+/* the app focuses in behind the light */
+.app-enter .app {
+  animation: app-focus 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes app-focus {
+  from { opacity: 0; transform: scale(1.04); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.app-enter .sidebar .nav-item {
+  animation: rise-in-l 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-enter .sidebar .nav-item:nth-of-type(2) { animation-delay: 0.05s; }
+.app-enter .sidebar .nav-item:nth-of-type(3) { animation-delay: 0.1s; }
+.app-enter .sidebar .nav-item:nth-of-type(4) { animation-delay: 0.15s; }
+.app-enter .sidebar .nav-item:nth-of-type(5) { animation-delay: 0.2s; }
+.app-enter .sidebar .nav-item:nth-of-type(6) { animation-delay: 0.25s; }
+@keyframes rise-in-l {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+.app-enter .page > * {
+  animation: card-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-enter .page > *:nth-child(1) { animation-delay: 0.1s; }
+.app-enter .page > *:nth-child(2) { animation-delay: 0.2s; }
+.app-enter .page > *:nth-child(3) { animation-delay: 0.3s; }
+.app-enter .page > *:nth-child(4) { animation-delay: 0.4s; }
+.app-enter .page > *:nth-child(n + 5) { animation-delay: 0.5s; }
+@keyframes card-up {
+  from { opacity: 0; transform: translateY(26px) scale(0.98); }
 }
 
 /* short daily greeting */

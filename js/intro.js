@@ -1,6 +1,6 @@
 // Cinematic launch: full intro the first time, a short heartbeat greeting once a day after that.
 import { settings } from "./db.js";
-import { esc, greetingText, dailyLine, confetti } from "./ui.js";
+import { esc, greetingText, dailyLine } from "./ui.js";
 
 const SEEN = "bignotes.introSeen";
 const LAST = "bignotes.greetDay";
@@ -47,20 +47,30 @@ function fullIntro(name) {
     requestAnimationFrame(() => el.classList.add("play"));
     const go = el.querySelector(".intro-go");
     const done = () => {
-      if (el.classList.contains("leaving")) return;
+      if (el.classList.contains("launching")) return;
       localStorage.setItem(SEEN, "1");
       localStorage.setItem(LAST, today());
       const r = go.getBoundingClientRect();
       el.style.setProperty("--cx", `${r.left + r.width / 2}px`);
       el.style.setProperty("--cy", `${r.top + r.height / 2}px`);
-      el.classList.add("leaving");
+      // 1) press  2) light blooms from the button while the stage zooms through
+      // 3) light dissolves and the app comes into focus behind it
+      const flash = document.createElement("div");
+      flash.className = "intro-flash";
+      el.appendChild(flash);
+      el.classList.add("launching");
       try {
-        confetti({ x: (r.left + r.width / 2) / innerWidth, y: r.top / innerHeight, count: 120 });
+        navigator.vibrate?.(12);
       } catch {}
+      setTimeout(() => {
+        document.documentElement.classList.add("app-enter");
+        el.classList.add("dissolve");
+      }, 720);
       setTimeout(() => {
         el.remove();
         resolve();
-      }, 900);
+      }, 1300);
+      setTimeout(() => document.documentElement.classList.remove("app-enter"), 2100);
     };
     go.onclick = done;
     setTimeout(() => go.focus({ preventScroll: true }), 3600);
