@@ -147,7 +147,9 @@ export async function render(el) {
       toast(e.target.checked ? "Wunderbar! Deutsch touches on." : "German touches off", "success", 1600);
     };
     $("#test", el).onclick = async () => {
-      const key = $("#key", el).value.trim();
+      const raw = $("#key", el).value.trim();
+      // accept the whole setup link as well as the bare key
+      const key = (raw.match(/AIza[0-9A-Za-z_-]{30,}/) || [raw])[0];
       const msg = $("#keyMsg", el);
       if (!key) {
         settings.set({ apiKey: "" });
