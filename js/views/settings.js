@@ -103,7 +103,7 @@ export async function render(el) {
         <div class="divider"></div>
         <button class="btn danger sm" id="wipe" style="align-self:flex-start">${icon("trash", 14)} Erase all data</button>
       </section>
-      <p class="xs faint" style="text-align:center;margin-top:24px">BigNotes · made for Hazim · <span style="color:var(--primary);font-weight:700">Mia san mia</span> · v1.2</p>
+      <p class="xs faint" style="text-align:center;margin-top:24px">BigNotes · made for Hazim · <span style="color:var(--primary);font-weight:700">Mia san mia</span> · v1.2 · Powered by <b style="font-family:var(--font-display);color:var(--text);letter-spacing:.04em">Manzarlo</b></p>
     </div>`;
 
     const num = (id, key, min = 0) =>
