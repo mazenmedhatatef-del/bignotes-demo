@@ -158,62 +158,122 @@ export class AIError extends Error {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function call(model, body, { signal, onWait } = {}) {
-  const { apiKey } = settings.get();
-  if (!apiKey) throw new AIError("Add your free Gemini API key in Settings first.", "nokey");
-  for (let attempt = 0; attempt < 4; attempt++) {
-    let res;
-    // hard timeout so a stuck request can never hang the UI
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort("timeout"), 120000);
-    const onAbort = () => ctl.abort(signal.reason);
-    signal?.addEventListener("abort", onAbort, { once: true });
-    try {
-      res = await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(body),
-        signal: ctl.signal,
-      });
-    } catch (e) {
-      if (signal?.aborted) throw e;
-      if (ctl.signal.aborted) {
-        if (attempt < 1) continue; // retry once after a timeout
-        throw new AIError("Gemini took too long. Try fewer pages or a lighter depth.", "timeout");
-      }
-      throw new AIError("Network error — check your internet connection.", "network");
-    } finally {
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", onAbort);
-    }
-    if (res.ok) return res.json();
+// ---------- Model fallback chain ----------
+// Each Gemini model has its OWN free daily quota (e.g. 20 requests/day on some).
+// When one is used up, busy or stuck, we switch to the next one instantly instead
+// of waiting hours — and remember it's exhausted until Google's reset time.
+export const MODEL_CHAIN = [
+  "gemini-3-flash-preview",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-2.5-flash",
+  "gemini-flash-latest",
+];
+const EXH = "bignotes.exhausted";
+const MAX_WAIT = 60; // never make the student wait longer than this on one model
+const TIMEOUT_MS = 90000;
 
+function exhausted() {
+  try {
+    const m = JSON.parse(localStorage.getItem(EXH) || "{}");
+    const now = Date.now();
+    for (const k of Object.keys(m)) if (m[k] < now) delete m[k];
+    return m;
+  } catch {
+    return {};
+  }
+}
+function markExhausted(model, secs) {
+  const m = exhausted();
+  m[model] = Date.now() + Math.min(secs, 26 * 3600) * 1000;
+  localStorage.setItem(EXH, JSON.stringify(m));
+}
+function chainFor(preferred) {
+  const ex = exhausted();
+  const list = [preferred, ...MODEL_CHAIN].filter((m, i, a) => m && a.indexOf(m) === i);
+  const ok = list.filter((m) => !ex[m]);
+  return ok.length ? ok : [];
+}
+export function nextReset() {
+  const ex = exhausted();
+  const t = Math.min(...Object.values(ex));
+  return isFinite(t) ? t : null;
+}
+
+async function callOnce(model, body, apiKey, signal) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort("timeout"), TIMEOUT_MS);
+  const onAbort = () => ctl.abort(signal.reason);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    const res = await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+    if (res.ok) return { ok: true, json: await res.json() };
     let err = {};
     try {
       err = (await res.json()).error || {};
     } catch {}
-    if (res.status === 429 || res.status === 503 || res.status === 500) {
-      // honour RetryInfo if present
-      const retry = (err.details || []).find((d) => String(d["@type"]).includes("RetryInfo"));
-      const secs = retry ? parseFloat(retry.retryDelay) || 20 : 8 * (attempt + 1);
-      if (attempt < 3) {
-        onWait?.(Math.ceil(secs));
-        await sleep(secs * 1000 + 500);
+    const det = err.details || [];
+    const retry = det.find((d) => String(d["@type"]).includes("RetryInfo"));
+    const quota = det.find((d) => String(d["@type"]).includes("QuotaFailure"));
+    const daily = (quota?.violations || []).some((v) => /PerDay/i.test(v.quotaId || ""));
+    return { ok: false, status: res.status, err, retrySecs: retry ? parseFloat(retry.retryDelay) || 0 : 0, daily };
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    return { ok: false, status: ctl.signal.aborted ? "timeout" : "network" };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+async function call(model, body, { signal, onWait, onModel } = {}) {
+  const { apiKey } = settings.get();
+  if (!apiKey) throw new AIError("Add your free Gemini API key in Settings first.", "nokey");
+  let shortWait = 0; // smallest per-minute wait seen, used if every model is briefly busy
+  let netFails = 0;
+  for (let round = 0; round < 2; round++) {
+    const chain = chainFor(model);
+    if (!chain.length) break;
+    for (const m of chain) {
+      onModel?.(m);
+      const r = await callOnce(m, body, apiKey, signal);
+      if (r.ok) return r.json;
+      if (r.status === "network") {
+        if (++netFails >= 2) throw new AIError("Network error — check your internet connection.", "network");
         continue;
       }
-      throw new AIError(
-        res.status === 429
-          ? "Free-tier limit reached for now. Wait a minute (or try a lighter model in Settings)."
-          : "Gemini is busy right now. Try again in a moment.",
-        "rate"
-      );
+      if (r.status === 400 && /API key/i.test(r.err?.message || "")) throw new AIError("That API key isn't valid. Re-check it in Settings.", "badkey");
+      if (r.status === 429 && (r.daily || r.retrySecs > MAX_WAIT)) {
+        markExhausted(m, r.retrySecs || 24 * 3600); // used up for today → skip until reset
+        continue;
+      }
+      if (r.status === 429) shortWait = shortWait ? Math.min(shortWait, r.retrySecs || 20) : r.retrySecs || 20;
+      if (r.status === 404 || r.status === 403) {
+        markExhausted(m, 24 * 3600); // model unavailable for this key
+        continue;
+      }
+      // 429 per-minute, 500/503 busy, timeout, other → just try the next model
     }
-    if (res.status === 400 && /API key/i.test(err.message || ""))
-      throw new AIError("That API key isn't valid. Re-check it in Settings.", "badkey");
-    if (res.status === 403) throw new AIError("API key not allowed for this model. Check Settings.", "badkey");
-    if (res.status === 404) throw new AIError(`Model "${model}" not found. Pick another in Settings.`, "model");
-    throw new AIError(err.message || `Gemini error ${res.status}`, "api");
+    if (round === 0 && shortWait && chainFor(model).length) {
+      const s = Math.min(MAX_WAIT, Math.ceil(shortWait));
+      onWait?.(s);
+      await sleep(s * 1000 + 500);
+      continue;
+    }
+    break;
   }
+  const reset = nextReset();
+  if (!chainFor(model).length && reset) {
+    const h = Math.max(1, Math.round((reset - Date.now()) / 3600000));
+    throw new AIError(`Today's free AI quota is used up on every model. It resets in about ${h}h. Everything you already generated still works.`, "quota");
+  }
+  throw new AIError("Gemini is busy right now. Try again in a minute.", "busy");
 }
 
 function textOf(resp) {

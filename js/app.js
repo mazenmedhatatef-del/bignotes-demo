@@ -181,12 +181,18 @@ async function loadSurgena() {
 
 // One-time setup link: https://…/#setup=<GeminiKey>
 // The part after # never leaves the device, so the key isn't in the public code or server logs.
-const setupKey = location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})/);
-if (setupKey) {
-  settings.set({ apiKey: setupKey[1] });
+function takeSetupKey() {
+  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})/);
+  if (!m) return false;
+  settings.set({ apiKey: m[1] });
   history.replaceState(null, "", location.pathname + location.search + "#/today");
+  document.querySelector(".setup-sheet")?.remove();
   setTimeout(() => toast("AI is set up on this iPad — you're ready to go", "success", 4000), 600);
+  return true;
 }
+takeSetupKey();
+// the link may also be opened in a tab that's already on the app (hash-only change, no reload)
+window.addEventListener("hashchange", () => takeSetupKey() && router());
 
 applyTheme();
 loadSurgena();
