@@ -55,6 +55,30 @@ function romanceBG() {
   return `<div class="romance-bg" aria-hidden="true">${bokeh}${petals}</div>`;
 }
 
+/** Deckled (hand-torn) paper edge as a clip-path; seeded so it's the same every time. */
+function deckle(seed = 7) {
+  let x = seed;
+  const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  const j = (max) => (rnd() * max).toFixed(1);
+  const pts = [];
+  for (let t = 0; t <= 100; t += 2.5) pts.push(`${t}% ${j(5)}px`);
+  for (let t = 2.5; t <= 100; t += 2.5) pts.push(`calc(100% - ${j(5)}px) ${t}%`);
+  for (let t = 97.5; t >= 0; t -= 2.5) pts.push(`${t}% calc(100% - ${j(5)}px)`);
+  for (let t = 97.5; t > 0; t -= 2.5) pts.push(`${j(5)}px ${t}%`);
+  return `polygon(${pts.join(",")})`;
+}
+
+// Ornamental flourish: curls on both ends with a small heart in the middle.
+const FLOURISH = `<svg class="flourish" viewBox="0 0 240 28" aria-hidden="true">
+  <path pathLength="100" d="M6 16 C16 4 30 4 33 12 C36 20 24 24 21 17 C18 10 34 8 62 14 C80 18 92 14 104 14"/>
+  <path pathLength="100" d="M234 16 C224 4 210 4 207 12 C204 20 216 24 219 17 C222 10 206 8 178 14 C160 18 148 14 136 14"/>
+  <path class="fl-heart" pathLength="100" d="M120 22 C112 16 108 12 111 8.5 C113.5 5.5 117.5 6.5 120 10 C122.5 6.5 126.5 5.5 129 8.5 C132 12 128 16 120 22 Z"/>
+</svg>`;
+const DIVIDER = `<svg class="letter-divider" viewBox="0 0 200 14" aria-hidden="true">
+  <path pathLength="100" d="M4 7 H84 M116 7 H196"/>
+  <path pathLength="100" d="M100 1.5 L105.5 7 L100 12.5 L94.5 7 Z"/>
+</svg>`;
+
 /** The letter card. `quick` = the every-open version (no envelope, faster typing). */
 function letterHTML({ quick = false } = {}) {
   const env = quick
@@ -67,15 +91,20 @@ function letterHTML({ quick = false } = {}) {
   return `<div class="letter-scene ${quick ? "quick" : "full"}">
       ${romanceBG()}
       ${env}
-      <article class="letter" aria-label="A message from ${esc(PROFILE.from)}">
-        <svg class="letter-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
+      <div class="letter-wrap">
+      <article class="letter" style="clip-path:${deckle(quick ? 11 : 7)}" aria-label="A message from ${esc(PROFILE.from)}">
         <div class="letter-salute">For ${esc(PROFILE.name)},</div>
+        ${FLOURISH}
         <p class="letter-text"><span class="ink" aria-hidden="true">${inkHTML(PROFILE.message)}</span><i class="quill" aria-hidden="true"></i><span class="sr-only">${esc(PROFILE.message)}</span></p>
+        ${DIVIDER}
         <div class="letter-closing">Always yours,</div>
         <div class="letter-sign"><span class="sig">${esc(PROFILE.from)}</span>
           <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
           <span class="sparks" aria-hidden="true">${"<i></i>".repeat(8)}</span></div>
+        <div class="seal-stamp" aria-hidden="true"><span>${esc(PROFILE.from[0])}</span></div>
+        <i class="sheen" aria-hidden="true"></i>
       </article>
+      </div>
       <button class="intro-go letter-go">${quick ? "Let's study" : "Start studying"} ${ARROW}</button>
     </div>`;
 }

@@ -3356,3 +3356,207 @@ kbd {
   .letter-text .c { transition: none; }
   .quill { display: none; }
 }
+
+/* ============================================================
+   LETTER, WOW PASS: torn edges · ink flourishes · wax stamp · candle sheen
+   ============================================================ */
+.letter-wrap {
+  position: relative;
+  width: min(600px, 100%);
+  /* clip-path cuts box-shadow, so the paper's shadow lives on the wrapper */
+  filter: drop-shadow(0 34px 40px rgba(18, 4, 0, 0.75)) drop-shadow(0 0 34px rgba(255, 196, 130, 0.22));
+}
+.letter {
+  width: 100%;
+  border-radius: 0;
+  padding: 46px 50px 40px;
+  box-shadow:
+    inset 0 0 90px rgba(92, 44, 10, 0.62),
+    inset 0 0 26px rgba(70, 32, 6, 0.55),
+    inset 0 0 6px rgba(60, 26, 4, 0.6);
+}
+.letter-out .letter-wrap {
+  /* the letter-in animation lives on .letter; the wrapper only carries the shadow */
+}
+.letter-mark { display: none; }
+
+/* typography polish */
+.letter-salute {
+  font-weight: 900;
+  font-size: clamp(2.4rem, 5.8vw, 3.3rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 2px;
+}
+.letter-text {
+  font-weight: 400;
+  font-size: clamp(1.32rem, 3.15vw, 1.72rem);
+  line-height: 1.6;
+  letter-spacing: 0.006em;
+  margin-top: 14px;
+}
+.letter-closing {
+  margin-top: 8px;
+  font-size: clamp(1.25rem, 2.9vw, 1.55rem);
+}
+
+/* hand-inked ornaments */
+.flourish,
+.letter-divider {
+  display: block;
+  overflow: visible;
+}
+.flourish {
+  width: min(250px, 70%);
+  height: auto;
+  margin-left: -4px;
+}
+.letter-divider {
+  width: 150px;
+  background: none;
+  height: 12px;
+  margin: 26px auto 4px;
+  opacity: 0.8;
+}
+.flourish path,
+.letter-divider path {
+  fill: none;
+  stroke: #5a2e14;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.flourish .fl-heart {
+  stroke: #8b1a2b;
+}
+.letter-out .flourish path {
+  animation: ink-draw 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.9s forwards;
+}
+.letter-out .flourish .fl-heart {
+  animation: ink-draw 0.9s ease 1.9s forwards, heart-fill 0.5s ease 2.6s forwards;
+}
+.typed-done .letter-divider path {
+  animation: ink-draw 0.9s ease forwards;
+}
+@keyframes ink-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* wax seal stamped onto the corner */
+.seal-stamp {
+  position: absolute;
+  right: 34px;
+  bottom: 30px;
+  width: 84px;
+  height: 84px;
+  border-radius: 48% 52% 50% 50% / 51% 47% 53% 49%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.35), transparent 30%),
+    radial-gradient(circle at 50% 50%, #a3122f 0%, #8a0f28 55%, #66091c 100%);
+  box-shadow:
+    0 0 0 5px #7a0c22,
+    0 0 0 7px rgba(102, 9, 28, 0.55),
+    0 8px 16px -2px rgba(60, 0, 10, 0.75),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.35),
+    inset 0 4px 8px rgba(255, 180, 190, 0.25);
+  opacity: 0;
+  transform: scale(2.4) rotate(-28deg);
+}
+.seal-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 205, 214, 0.35);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.08);
+}
+.seal-stamp span {
+  font-family: "Great Vibes", cursive;
+  font-size: 2.9rem;
+  line-height: 1;
+  color: #f9d3db;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(2px);
+}
+.typed-done .seal-stamp {
+  animation: stamp 0.55s cubic-bezier(0.55, 0, 0.3, 1.4) 2.9s forwards;
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-28deg); }
+  70% { opacity: 1; transform: scale(0.9) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+.typed-done .letter-wrap {
+  animation: thud 0.4s ease 3.28s;
+}
+@keyframes thud {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(2px) scale(0.996); }
+  60% { transform: translateY(-1px); }
+}
+
+/* a single warm candle-light sweep across the paper */
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 196, 0.42) 48%, rgba(255, 250, 230, 0.55) 50%, rgba(255, 236, 196, 0.42) 52%, transparent 65%);
+  background-size: 300% 100%;
+  background-position: 150% 0;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+.typed-done .sheen {
+  animation: sheen 1.6s cubic-bezier(0.45, 0, 0.25, 1) 3.6s forwards;
+}
+@keyframes sheen {
+  0% { opacity: 0; background-position: 150% 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; background-position: -50% 0; }
+}
+
+/* signature + button timing follow the stamp */
+.typed-done .letter-sign .sig { animation-delay: 0.9s; }
+.typed-done .letter-heart path {
+  animation: heart-draw 0.9s ease 2s forwards, heart-fill 0.4s ease 2.8s forwards, heart-beat 1.3s ease-in-out 3.3s infinite;
+}
+.typed-done .sparks i { animation-delay: 2.85s; }
+.intro .letter-scene.typed-done .letter-go {
+  animation: rise-in 0.6s ease 3.7s forwards, ring-pulse-rose 2s ease-out 4.5s infinite;
+}
+.letter-scene.quick.typed-done .letter-go {
+  animation: rise-in 0.6s ease 3.2s forwards, ring-pulse-rose 2s ease-out 4s infinite;
+}
+
+@media (max-width: 520px) {
+  .letter { padding: 34px 26px 30px; }
+  .seal-stamp { width: 64px; height: 64px; right: 18px; bottom: 18px; }
+  .seal-stamp span { font-size: 2.2rem; }
+}
+@media (max-height: 720px) {
+  .letter { padding: 30px 32px 24px; }
+  .letter-divider { margin: 14px auto 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flourish path, .letter-divider path { stroke-dashoffset: 0; animation: none !important; }
+  .seal-stamp { opacity: 1; transform: rotate(-10deg); animation: none !important; }
+  .sheen { display: none; }
+}
+
+/* fit the letter on shorter screens (iPad landscape, laptops) */
+@media (max-height: 880px) {
+  .letter-scene { gap: 18px; }
+  .letter { padding: 30px 38px 28px; }
+  .letter-salute { font-size: clamp(2rem, 4.6vw, 2.5rem); }
+  .letter-text { font-size: clamp(1.15rem, 2.6vw, 1.38rem); line-height: 1.5; margin-top: 8px; }
+  .letter-divider { margin: 14px auto 2px; }
+  .letter-sign { min-height: 46px; }
+  .letter-sign .sig { font-size: 2.4rem; }
+  .seal-stamp { width: 68px; height: 68px; right: 26px; bottom: 22px; }
+  .seal-stamp span { font-size: 2.3rem; }
+  .msg-hi { top: calc(env(safe-area-inset-top) + 3vh); font-size: clamp(1.5rem, 4vw, 2.1rem); }
+  .intro.is-message .letter-scene { padding-top: calc(env(safe-area-inset-top) + 3vh + 3.2rem); padding-bottom: calc(env(safe-area-inset-bottom) + 48px); }
+}
