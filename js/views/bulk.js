@@ -28,8 +28,8 @@ function split(n, weights) {
 
 export async function openBulk(onlySubjectId = "") {
   if (!settings.get().apiKey) {
-    toast("Add your free Gemini key in Settings first", "error");
-    return go("settings");
+    toast("Generating is done from the teacher's dashboard", "info");
+    return;
   }
   const { list: subjects, map: smap } = await subjectsMap();
   const docs = (await db.all("docs")).filter((d) => !onlySubjectId || d.subjectId === onlySubjectId);

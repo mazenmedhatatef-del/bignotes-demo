@@ -62,7 +62,7 @@ export async function render(el) {
     if (!tt) return;
     tt.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
     $("#arc", el).setAttribute("stroke-dashoffset", C * (1 - left / total()));
-    document.title = T.running ? `${tt.textContent} · BigNotes` : "BigNotes — Med Study";
+    document.title = T.running ? `${tt.textContent} · BigNotes` : "BigNotes";
     if (T.running && left <= 0) complete();
   }
   async function complete() {

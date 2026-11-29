@@ -4,6 +4,7 @@ import { subjectsMap, docsMap } from "./common.js";
 import { go } from "../app.js";
 import { openLabs, refLabel } from "../labs.js";
 import { PROFILE } from "../profile.js";
+import { recordAttempt } from "../cloud.js";
 
 const L = "ABCDEFGH";
 
@@ -142,6 +143,7 @@ export async function renderCase(el, [id]) {
       c.best = Math.max(c.best ?? 0, score);
       await db.put("cases", c);
       await logActivity({ type: "case", subjectId: c.subjectId, count: c.steps.length, correct });
+      recordAttempt({ item_id: c.id, lesson_id: c.docId, kind: "case", correct: correct === c.steps.length, seconds: 0 });
     }
     draw();
   }

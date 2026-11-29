@@ -4,6 +4,8 @@
 import { settings } from "./db.js";
 import { PROFILE, isPhysio, isSchool } from "./profile.js";
 import { pageText, pageImage } from "./pdf.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./cloud-config.js";
+import { cloudReady, role, accessToken } from "./cloud.js";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -259,12 +261,21 @@ async function callOnce(model, body, apiKey, signal) {
   const onAbort = () => ctl.abort(signal.reason);
   signal?.addEventListener("abort", onAbort, { once: true });
   try {
-    const res = await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(body),
-      signal: ctl.signal,
-    });
+    // cloud: the key lives on the server (Supabase function "ai"); apiKey is then "cloud:<session token>"
+    const viaCloud = apiKey.startsWith("cloud:");
+    const res = viaCloud
+      ? await fetch(`${SUPABASE_URL}/functions/v1/ai`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey.slice(6)}`, apikey: SUPABASE_ANON_KEY },
+          body: JSON.stringify({ model, body }),
+          signal: ctl.signal,
+        })
+      : await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(body),
+          signal: ctl.signal,
+        });
     if (res.ok) return { ok: true, json: await res.json() };
     let err = {};
     try {
@@ -341,11 +352,16 @@ function runChain(chain, body, apiKey, signal, onModel) {
 }
 
 async function call(model, body, { signal, onWait, onModel } = {}) {
-  const { apiKey } = settings.get();
+  let { apiKey } = settings.get();
+  if (cloudReady && role()) {
+    const tok = await accessToken().catch(() => null);
+    if (!tok) throw new AIError("Please sign in again.", "nokey");
+    apiKey = "cloud:" + tok;
+  }
   if (!apiKey)
     throw new AIError(
       PROFILE.demo
-        ? "Live AI writing is switched on during the presentation. Everything you see here was made by it from the two sample lessons."
+        ? "Live AI writing is on for teachers' accounts. Everything you see here was made by it from the two sample lessons."
         : "Add your free Gemini API key in Settings first.",
       "nokey"
     );

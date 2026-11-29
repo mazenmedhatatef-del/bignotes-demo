@@ -3,6 +3,7 @@ import { icon, esc, toast, $, $$, modal, confirmDialog, emptyState, subjectBadge
 import { schedule, preview, fmtInterval, State, newCardState, isMature } from "../fsrs.js";
 import { subjectsMap, docsMap } from "./common.js";
 import { go } from "../app.js";
+import { recordAttempt } from "../cloud.js";
 
 export async function render(el, [subjectId = "", docId = ""]) {
   const [{ list: subjects, map: smap }, { map: dmap }, cards] = await Promise.all([subjectsMap(), docsMap(), db.all("cards")]);
@@ -304,6 +305,7 @@ export async function renderReview(el, [subjectId = ""]) {
     if (wasNew) c.introduced = today;
     await db.put("cards", c);
     await logActivity({ type: "card", subjectId: c.subjectId, count: 1, correct: g > 1 ? 1 : 0, seconds: Math.round(Math.min(90, (Date.now() - shownAt) / 1000)) });
+    recordAttempt({ item_id: c.id, lesson_id: c.docId, kind: "card", correct: g > 1, seconds: Math.round(Math.min(90, (Date.now() - shownAt) / 1000)) });
     counts[g]++;
     reviewed++;
     // still learning and due within 20 min → keep in this session

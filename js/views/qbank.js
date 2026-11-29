@@ -4,6 +4,7 @@ import { explainMore } from "../ai.js";
 import { openLabs, refLabel } from "../labs.js";
 import { subjectsMap, docsMap, shuffle } from "./common.js";
 import { go, session } from "../app.js";
+import { recordAttempt } from "../cloud.js";
 
 const L = "ABCDEFGH";
 const FILTERS = [
@@ -395,6 +396,7 @@ export async function renderQuiz(el) {
     q.stats.lastAt = Date.now();
     await db.put("questions", q);
     await logActivity({ type: "mcq", subjectId: q.subjectId, count: 1, correct: ok ? 1 : 0, seconds: Math.round(secs) });
+    recordAttempt({ item_id: q.id, lesson_id: q.docId, kind: "mcq", correct: ok, seconds: Math.round(secs) });
   }
 
   async function finish() {

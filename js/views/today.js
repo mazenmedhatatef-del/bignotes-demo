@@ -90,7 +90,7 @@ export async function render(el) {
     .sort((a, b) => a.acc - b.acc)
     .slice(0, 5);
 
-  const dateStr = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const dateStr = new Date().toLocaleDateString(document.documentElement.lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   el.innerHTML = `<div class="page">
     <header class="page-head">
@@ -103,7 +103,6 @@ export async function render(el) {
         <span class="badge amber" style="min-height:36px;padding:0 14px;font-size:.85rem">${icon("flame", 16)} ${strk}-day streak</span>
         <button class="icon-btn" id="themeToggle" aria-label="Switch light or dark">${icon(["ocean-light", "munich", "salad"].includes(document.documentElement.dataset.theme) ? "moon" : "sun")}</button>
         <a class="icon-btn" href="#/focus" aria-label="Focus timer">${icon("timer")}</a>
-        <a class="icon-btn" href="#/settings" aria-label="Settings">${icon("settings")}</a>
       </div>
     </header>
     ${PROFILE.demo ? demoBanner() : ""}
@@ -283,8 +282,11 @@ function demoBanner() {
     <div class="demo-glow" aria-hidden="true"></div>
     <div class="grow stack-sm">
       <div class="row wrap" style="gap:8px"><span class="demo-live"><i></i> Live demo</span>${CENTER ? `<span class="badge">Prepared for ${esc(CENTER)}</span>` : ""}</div>
-      <h2 class="h2">Your PDFs → exam practice, <em>in seconds</em>.</h2>
-      <p class="small muted" style="max-width:640px">Two sample lessons are loaded: <b>Physics</b> in English and <b>Biology</b> in Arabic. Students upload your lesson PDFs and the AI writes bubble-sheet MCQs with explanations, flashcards that repeat at the right time, step-by-step problems and a revision sheet.</p>
+      ${document.documentElement.lang === "ar"
+        ? `<h2 class="h2">مذكرتك ← بنك أسئلة كامل، <em>في دقايق</em>.</h2>
+      <p class="small muted" style="max-width:640px">ده عرض تجريبي فيه درسين: <b>فيزياء</b> بالإنجليزي و<b>أحياء</b> بالعربي. المدرس بيرفع المذكرة، والذكاء الاصطناعي يكتب أسئلة بابل شيت بشرحها وكروت ومسائل وملخص، والمدرس يراجعها وينشرها لطلابه، ويتابع كل طالب من لوحة التحكم.</p>`
+        : `<h2 class="h2">Your PDFs → exam practice, <em>in seconds</em>.</h2>
+      <p class="small muted" style="max-width:640px">Two sample lessons are loaded: <b>Physics</b> in English and <b>Biology</b> in Arabic. The teacher uploads a PDF, the AI writes bubble-sheet MCQs with explanations, flashcards, problems and a revision sheet, the teacher reviews and publishes them, then follows every student from the dashboard.</p>`}
     </div>
     <div class="demo-actions">
       <a class="btn primary" href="#/qbank">${icon("play", 16)} Try the sample quiz</a>

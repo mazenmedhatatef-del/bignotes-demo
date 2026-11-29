@@ -2,8 +2,12 @@ import { db, settings, onChange } from "./db.js";
 import { icon, $, esc, toast } from "./ui.js";
 import { isDue } from "./fsrs.js";
 import { PROFILE } from "./profile.js";
+import { isAr, setLang, startI18n } from "./i18n.js";
+import { me, signOut, cloudReady } from "./cloud.js";
 
-const NAV = [
+const ROLE = PROFILE.role || "demo"; // teacher | student | demo
+
+const STUDY_NAV = [
   { group: "Study" },
   { path: "today", label: "Today", icon: "home" },
   { path: "library", label: "Library", icon: "library" },
@@ -13,12 +17,24 @@ const NAV = [
   { path: "cards", label: "Flashcards", short: "Cards", icon: "cards", badge: "due" },
   { path: "cases", label: PROFILE.casesLabel, short: PROFILE.casesShort || "Cases", icon: "case" },
   { path: "match", label: "Match game", icon: "zap" },
-  { group: "Tools" },
-  { path: "focus", label: "Focus timer", icon: "timer" },
-  { path: "settings", label: "Settings", icon: "settings" },
 ];
-const TABS = ["today", "library", "qbank", "cards", "cases"];
+const NAV =
+  ROLE === "teacher"
+    ? [
+        { group: "Teacher" },
+        { path: "t", label: "Dashboard", icon: "home" },
+        { path: "t-lessons", label: "Lessons", icon: "library" },
+        { path: "t-students", label: "Students", icon: "award" },
+        { path: "t-exams", label: "Exams", icon: "target" },
+        { path: "t-board", label: "Leaderboard", icon: "flame" },
+      ]
+    : ROLE === "student"
+      ? [...STUDY_NAV, { group: "Class" }, { path: "exams", label: "Exams", icon: "target" }, { path: "board", label: "Leaderboard", icon: "flame" }, { path: "focus", label: "Focus timer", icon: "timer" }]
+      : [...STUDY_NAV, { group: "Tools" }, { path: "focus", label: "Focus timer", icon: "timer" }];
+const TABS = ROLE === "teacher" ? ["t", "t-lessons", "t-students", "t-exams", "t-board"] : ROLE === "student" ? ["today", "qbank", "cards", "exams", "board"] : ["today", "library", "qbank", "cards", "cases"];
+const HOME = ROLE === "teacher" ? "t" : "today";
 
+const tv = (fn) => () => import("./views/teacher.js").then((m) => ({ render: m[fn] }));
 const ROUTES = {
   today: () => import("./views/today.js"),
   library: () => import("./views/library.js"),
@@ -33,8 +49,29 @@ const ROUTES = {
   focus: () => import("./views/focus.js"),
   notes: () => import("./views/notes.js").then((m) => ({ render: (el, p) => (p[0] ? m.renderDocNotes(el, p) : m.render(el)) })),
   match: () => import("./views/match.js"),
-  settings: () => import("./views/settings.js"),
+  welcome: () => import("./views/welcome.js"),
+  exams: () => import("./views/student.js").then((m) => ({ render: m.exams })),
+  exam: () => import("./views/student.js").then((m) => ({ render: m.take })),
+  board: () => import("./views/student.js").then((m) => ({ render: m.board })),
+  t: tv("home"),
+  "t-lessons": tv("lessons"),
+  "t-lesson": tv("lesson"),
+  "t-students": tv("students"),
+  "t-student": tv("student"),
+  "t-exams": tv("exams"),
+  "t-exam": tv("exam"),
+  "t-board": tv("board"),
 };
+// each role only reaches its own screens
+const STUDENT_ONLY = ["exams", "exam", "board"];
+function ALLOWED(r) {
+  if (r === "welcome") return true;
+  const teacherRoute = r === "t" || r.startsWith("t-");
+  if (ROLE === "teacher") return teacherRoute;
+  if (teacherRoute) return false;
+  if (STUDENT_ONLY.includes(r)) return ROLE === "student";
+  return true;
+}
 
 // Transient state passed between routes (e.g. quiz config)
 export const session = {};
@@ -44,9 +81,9 @@ export function go(path) {
 }
 
 function parse() {
-  const h = location.hash.replace(/^#\/?/, "") || "today";
+  const h = location.hash.replace(/^#\/?/, "") || HOME;
   const [route, ...rest] = h.split("/");
-  return { route: ROUTES[route] ? route : "today", params: rest.map(decodeURIComponent) };
+  return { route: ROUTES[route] && ALLOWED(route) ? route : HOME, params: rest.map(decodeURIComponent) };
 }
 
 async function badges() {
@@ -60,7 +97,7 @@ async function badges() {
 
 async function renderNav(active) {
   const b = await badges();
-  const activeTop = { subject: "library", doc: "library", quiz: "qbank", review: "cards", case: "cases" }[active] || active;
+  const activeTop = { subject: "library", doc: "library", quiz: "qbank", review: "cards", case: "cases", exam: "exams", "t-lesson": "t-lessons", "t-student": "t-students", "t-exam": "t-exams" }[active] || active;
   $("#nav").innerHTML = NAV.map((n) =>
     n.group
       ? `<div class="nav-label">${n.group}</div>`
@@ -68,10 +105,39 @@ async function renderNav(active) {
           ${icon(n.icon)}<span>${n.label}</span>
           ${n.badge === "due" && b.due ? `<span class="badge teal">${b.due}</span>` : ""}</a>`
   ).join("");
+  renderWho();
   $("#tabbar").innerHTML = TABS.map((p) => {
     const n = NAV.find((x) => x.path === p);
     return `<a class="tab" href="#/${p}" ${p === activeTop ? 'aria-current="page"' : ""}>${icon(n.icon, 22)}<span>${n.short || n.label}</span></a>`;
   }).join("");
+}
+
+function renderWho() {
+  let box = document.querySelector("#who");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "who";
+    box.className = "who";
+    $("#nav").after(box);
+  }
+  const ar = isAr();
+  const m = me();
+  box.innerHTML =
+    ROLE === "demo"
+      ? `${cloudReady ? `<a class="btn primary sm block" href="#/welcome">${icon("key", 14)} ${ar ? "دخول مدرس / طالب" : "Teacher / student sign in"}</a>` : ""}
+         <button class="btn ghost sm block" data-lang>${ar ? "English" : "عربي"}</button>`
+      : `<button class="who-me" data-acct><span class="avatar">${esc((m?.name || "?")[0])}</span><span class="grow"><b>${esc(m?.name || "")}</b><span class="xs faint">${
+          ROLE === "teacher" ? esc(m?.subject || (ar ? "مدرس" : "Teacher")) : esc(m?.teacher_name || "")
+        }</span></span></button>
+         <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-lang>${ar ? "English" : "عربي"}</button><button class="btn ghost sm grow" data-out>${ar ? "خروج" : "Sign out"}</button></div>`;
+  box.querySelector("[data-lang]").onclick = () => setLang(ar ? "en" : "ar");
+  box.querySelector("[data-out]")?.addEventListener("click", async () => {
+    if (!confirm(ar ? "تسجيل خروج من الجهاز ده؟" : "Sign out on this device?")) return;
+    await signOut();
+    location.hash = "#/welcome";
+    location.reload();
+  });
+  box.querySelector("[data-acct]")?.addEventListener("click", () => ROLE === "teacher" && import("./views/teacher.js").then((m) => m.accountSheet()));
 }
 
 let cleanup = null;
@@ -181,47 +247,29 @@ async function loadSurgena() {
   } catch {}
 }
 
-// One-time setup link: https://…/#setup=<GeminiKey>
-// The part after # never leaves the device, so the key isn't in the public code or server logs.
-function takeSetupKey() {
-  // #setup=<key>  or  #setup=<key>&name=Ahmed  (one link per person → own quota + own greeting)
-  const m = location.hash.match(/^#setup=([A-Za-z0-9_.-]{20,})(?:&name=([^&]{1,40}))?/);
-  if (!m) return false;
-  const patch = { apiKey: m[1] };
-  if (m[2]) {
-    try {
-      patch.name = decodeURIComponent(m[2]).replace(/[<>"]/g, "").trim() || undefined;
-    } catch {}
-  }
-  settings.set(patch);
-  history.replaceState(null, "", location.pathname + location.search + "#/today");
-  document.querySelector(".setup-sheet")?.remove();
-  setTimeout(() => toast("AI is set up on this iPad — you're ready to go", "success", 4000), 600);
-  return true;
-}
-takeSetupKey();
-// the link may also be opened in a tab that's already on the app (hash-only change, no reload)
-window.addEventListener("hashchange", () => takeSetupKey() && router());
-
 applyTheme();
 loadSurgena();
-if (PROFILE.field === "school") document.documentElement.dataset.school = "";
-if (PROFILE.demo) {
-  document.title = "BigNotes — Live demo";
+document.documentElement.dataset.school = "";
+document.documentElement.dataset.role = ROLE;
+document.title = ROLE === "teacher" ? "BigNotes — Teacher" : ROLE === "student" ? "BigNotes" : "BigNotes — Live demo";
+{
   const sub = document.querySelector(".brand-sub");
-  if (sub) sub.textContent = "Study OS · demo";
+  if (sub) sub.textContent = ROLE === "teacher" ? (isAr() ? "لوحة المدرس" : "Teacher dashboard") : ROLE === "student" ? (isAr() ? "مع " : "with ") + (me()?.teacher_name || "") : "Study OS · demo";
 }
-// the teachers' demo: school wording + ready-made sample lessons on first visit
-const ready = PROFILE.demo
-  ? Promise.all([import("./wording.js").then((m) => m.startSchoolWording()), import("./demo.js").then((m) => m.seedDemo())]).catch((e) => console.warn("demo seed", e))
-  : Promise.resolve();
+const ready = Promise.all([
+  import("./wording.js").then((m) => m.startSchoolWording()),
+  ROLE === "demo" ? import("./demo.js").then((m) => m.seedDemo()) : null,
+  ROLE === "student" ? import("./sync.js").then((m) => m.syncStudent({ force: true }).catch((e) => console.warn("sync", e))) : null,
+])
+  .catch((e) => console.warn("startup", e))
+  .then(startI18n);
 ready.then(router);
-import("./intro.js")
-  .then((m) => m.runIntro())
-  .catch(() => {})
-  .then(() => import("./setup.js"))
-  .then((m) => !PROFILE.demo && m.needsSetup() && setTimeout(m.showSetup, 500))
-  .catch(() => {});
+// students: refresh lessons when coming back to the app
+if (ROLE === "student")
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") import("./sync.js").then((m) => m.syncStudent().then((changed) => changed && router()));
+  });
+if (ROLE !== "teacher") import("./intro.js").then((m) => m.runIntro()).catch(() => {});
 
 // Ask the browser to keep our data (important on iPad Safari)
 navigator.storage?.persist?.().catch(() => {});

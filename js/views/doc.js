@@ -18,7 +18,17 @@ export async function render(el, [id]) {
   const subject = await db.get("subjects", doc.subjectId);
   const blobRow = await db.get("blobs", id);
   if (!blobRow) {
-    el.innerHTML = `<div class="page"><div class="callout warn">${icon("alert")}<div>The PDF file for this lecture is missing on this device.</div></div></div>`;
+    // students get the teacher's questions, not the PDF: show a lesson hub instead
+    const [qs, cards, cases, notes] = await Promise.all(["questions", "cards", "cases", "notes"].map((st) => db.by(st, "docId", id)));
+    const tile = (href, ic, n, label) => `<a class="card interactive pad" href="${href}" style="text-align:center">${icon(ic, 22)}<div class="stat-value" style="margin-top:6px">${n}</div><div class="small muted">${label}</div></a>`;
+    el.innerHTML = `<div class="page"><a href="#/subject/${doc.subjectId}" class="btn ghost sm" style="margin-bottom:12px">${icon("left", 16)} ${esc(subject?.name || "Library")}</a>
+      <header class="page-head"><div><div class="eyebrow">Lesson</div><h1 class="h1" dir="auto" style="margin-top:6px">${esc(doc.name)}</h1></div>
+      <div class="actions">${qs.length ? `<button class="btn primary" id="quizDoc">${icon("play", 16)} Quiz this lesson</button>` : ""}</div></header>
+      <div class="kpis">${tile(`#/qbank/${doc.subjectId}/${id}`, "questions", qs.length, "Questions")}${tile(`#/review/${doc.subjectId}`, "cards", cards.length, "Cards")}${tile(`#/cases/${doc.subjectId}/${id}`, "case", cases.length, "Problems")}${tile(`#/notes/${id}`, "file", notes.length, "Notes")}</div></div>`;
+    el.querySelector("#quizDoc")?.addEventListener("click", () => {
+      session.quiz = { subjectId: doc.subjectId, docId: id, mode: "tutor", count: 20, filter: "smart" };
+      go("quiz");
+    });
     return;
   }
 
