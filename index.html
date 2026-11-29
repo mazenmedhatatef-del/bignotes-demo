@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="scrubs">
+<html lang="ar" dir="rtl" data-theme="scrubs">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Outfit:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
@@ -27,7 +27,7 @@
       try {
         const me = JSON.parse(localStorage.getItem("bignotes-app.me") || "null");
         const s = JSON.parse(localStorage.getItem((me && me.role ? "bignotes-app" : "bignotes-demo") + ".settings") || "{}");
-        document.documentElement.dir = (localStorage.getItem("bignotes-app.lang") || "ar") === "ar" ? "rtl" : "ltr";
+        { const ar = (localStorage.getItem("bignotes-app.lang") || "ar") === "ar"; document.documentElement.dir = ar ? "rtl" : "ltr"; document.documentElement.lang = ar ? "ar" : "en"; }
         const legacy = { dark: "ocean", light: "ocean-light" };
         const who = "";
         const pref = legacy[s.theme] || s.theme || (who === "lara" ? "rain" : "auto");

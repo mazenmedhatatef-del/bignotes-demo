@@ -1,4 +1,4 @@
-/* Surgena (Digitype Studio) is loaded by js/app.js only when its files exist in assets/fonts/. Falls back to Sora. */
+/* Display font: Outfit (Google Fonts, SIL Open Font License, free for commercial use). Body: Sora. */
 /* ============================================================
    BigNotes — "Midnight Scrubs" design system
    OLED-dark first, scrubs-teal accent, iPad-first layout
@@ -69,7 +69,7 @@
 
   /* Type */
   --font: "Sora", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-display: "Surgena", "Sora", -apple-system, system-ui, sans-serif;
+  --font-display: "Outfit", "Sora", -apple-system, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
   --fs-xs: 0.75rem;
@@ -1995,7 +1995,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Surgena only ships SemiBold (free version): use it for display text, never fake-bold it */
+/* display text uses the real 600 weight of Outfit */
 .display,
 .h1,
 .h2,

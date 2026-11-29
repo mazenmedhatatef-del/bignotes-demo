@@ -4,6 +4,7 @@ import { isDue } from "./fsrs.js";
 import { PROFILE } from "./profile.js";
 import { isAr, setLang, startI18n } from "./i18n.js";
 import { me, signOut, cloudReady } from "./cloud.js";
+import { packMeta } from "./demo.js";
 
 const ROLE = PROFILE.role || "demo"; // teacher | student | demo
 
@@ -122,15 +123,43 @@ function renderWho() {
   }
   const ar = isAr();
   const m = me();
+  const lang = `<button class="btn ghost sm block" data-lang>${ar ? "English" : "عربي"}</button>`;
+  if (ROLE === "author") {
+    box.innerHTML = `<div class="xs faint" style="padding:0 6px">${ar ? "وضع تجهيز الدروس" : "Lesson authoring"}</div>
+      <button class="btn primary sm block" data-export>${icon("upload", 14)} ${ar ? "طلّع لينك الدرس" : "Export lesson link"}</button>
+      <button class="btn sm block" data-key>${icon("key", 14)} ${settings.get().apiKey ? (ar ? "مفتاح الذكاء الاصطناعي ✓" : "AI key ✓") : ar ? "حط مفتاح الذكاء الاصطناعي" : "Add AI key"}</button>
+      <div class="row" style="gap:6px">${lang.replace("block", "grow")}<a class="btn ghost sm grow" href="?author=0">${ar ? "خروج" : "Exit"}</a></div>`;
+    box.querySelector("[data-key]").onclick = () => {
+      const k = prompt(ar ? "الصق مفتاح Gemini (بيتحفظ على الجهاز ده بس)" : "Paste a Gemini key (saved on this computer only)", "");
+      if (k === null) return;
+      settings.set({ apiKey: k.trim() });
+      renderWho();
+    };
+    box.querySelector("[data-export]").onclick = () => import("./views/author.js").then((m) => m.exportDialog());
+    box.querySelector("[data-lang]").onclick = () => setLang(ar ? "en" : "ar");
+    return;
+  }
+  if (ROLE === "pack") {
+    const meta = packMeta();
+    box.innerHTML = `${meta?.teacher ? `<div class="who-me" style="cursor:default"><span class="avatar">${esc(meta.teacher[0])}</span><span class="grow"><b>${esc(meta.teacher)}</b><span class="xs faint">${esc(meta.subject || "")}</span></span></div>` : ""}${lang}`;
+    box.querySelector("[data-lang]").onclick = () => setLang(ar ? "en" : "ar");
+    return;
+  }
   box.innerHTML =
     ROLE === "demo"
       ? `${cloudReady ? `<a class="btn primary sm block" href="#/welcome">${icon("key", 14)} ${ar ? "دخول مدرس / طالب" : "Teacher / student sign in"}</a>` : ""}
-         <button class="btn ghost sm block" data-lang>${ar ? "English" : "عربي"}</button>`
+         <div class="row" style="gap:6px">${lang.replace("block", "grow")}<button class="btn ghost sm grow" data-reset>${ar ? "ابدأ من الأول" : "Reset demo"}</button></div>`
       : `<button class="who-me" data-acct><span class="avatar">${esc((m?.name || "?")[0])}</span><span class="grow"><b>${esc(m?.name || "")}</b><span class="xs faint">${
           ROLE === "teacher" ? esc(m?.subject || (ar ? "مدرس" : "Teacher")) : esc(m?.teacher_name || "")
         }</span></span></button>
          <div class="row" style="gap:6px"><button class="btn ghost sm grow" data-lang>${ar ? "English" : "عربي"}</button><button class="btn ghost sm grow" data-out>${ar ? "خروج" : "Sign out"}</button></div>`;
   box.querySelector("[data-lang]").onclick = () => setLang(ar ? "en" : "ar");
+  box.querySelector("[data-reset]")?.addEventListener("click", async () => {
+    if (!confirm(ar ? "تمسح اللي اتجرب وترجّع العينة من الأول؟" : "Clear what was tried and reload the sample?")) return;
+    await (await import("./demo.js")).resetDemo();
+    location.hash = "#/today";
+    location.reload();
+  });
   box.querySelector("[data-out]")?.addEventListener("click", async () => {
     if (!confirm(ar ? "تسجيل خروج من الجهاز ده؟" : "Sign out on this device?")) return;
     await signOut();
@@ -228,42 +257,44 @@ onChange((store) => {
 });
 matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => setTheme(null, null, "fade"));
 
-// Surgena (display font) — files listed in assets/fonts/fonts.json. Body text stays Sora.
-async function loadSurgena() {
-  try {
-    const res = await fetch("assets/fonts/fonts.json");
-    if (!res.ok) return;
-    const { family = "Surgena", files = [] } = await res.json();
-    const type = { woff2: "woff2", otf: "opentype", ttf: "truetype", woff: "woff" };
-    const css = files
-      .map((f) => {
-        const ext = f.file.split(".").pop().toLowerCase();
-        return `@font-face{font-family:"${family}";font-weight:${f.weight || 400};font-style:${f.style || "normal"};font-display:swap;src:url("assets/fonts/${f.file}") format("${type[ext] || ext}")}`;
-      })
-      .join("");
-    const st = document.createElement("style");
-    st.textContent = css;
-    document.head.appendChild(st);
-  } catch {}
-}
 
 applyTheme();
-loadSurgena();
 document.documentElement.dataset.school = "";
 document.documentElement.dataset.role = ROLE;
-document.title = ROLE === "teacher" ? "BigNotes — Teacher" : ROLE === "student" ? "BigNotes" : "BigNotes — Live demo";
+document.title = ROLE === "teacher" ? "BigNotes — Teacher" : ROLE === "demo" ? "BigNotes — Live demo" : ROLE === "pack" ? packMeta()?.title || "BigNotes" : "BigNotes";
 {
   const sub = document.querySelector(".brand-sub");
-  if (sub) sub.textContent = ROLE === "teacher" ? (isAr() ? "لوحة المدرس" : "Teacher dashboard") : ROLE === "student" ? (isAr() ? "مع " : "with ") + (me()?.teacher_name || "") : "Study OS · demo";
+  if (sub)
+    sub.textContent =
+      ROLE === "teacher" ? (isAr() ? "لوحة المدرس" : "Teacher dashboard")
+      : ROLE === "student" ? (isAr() ? "مع " : "with ") + (me()?.teacher_name || "")
+      : ROLE === "author" ? (isAr() ? "تجهيز الدروس" : "Authoring")
+      : ROLE === "pack" ? (isAr() ? "درس من مدرسك" : "From your teacher")
+      : "Study OS · demo";
+}
+let packError = false;
+function showPackError() {
+  const ar = isAr();
+  $("#main").innerHTML = `<div class="page narrow"><div class="card pad-lg" style="text-align:center;margin-top:40px">${icon("alert", 28)}
+    <h1 class="h2" style="margin-top:12px">${ar ? "الدرس ده مش موجود" : "This lesson isn't available"}</h1>
+    <p class="muted" style="margin-top:8px">${ar ? "اتأكد من اللينك مع المدرس، أو جرّب تاني لما يبقى معاك نت." : "Check the link with your teacher, or try again when you're online."}</p></div></div>`;
 }
 const ready = Promise.all([
   import("./wording.js").then((m) => m.startSchoolWording()),
   ROLE === "demo" ? import("./demo.js").then((m) => m.seedDemo()) : null,
+  ROLE === "pack"
+    ? import("./demo.js").then((m) =>
+        m.loadPack().catch((e) => {
+          console.warn("lesson link", e);
+          packError = true;
+        })
+      )
+    : null,
   ROLE === "student" ? import("./sync.js").then((m) => m.syncStudent({ force: true }).catch((e) => console.warn("sync", e))) : null,
 ])
   .catch((e) => console.warn("startup", e))
   .then(startI18n);
-ready.then(router);
+ready.then(() => (packError ? showPackError() : router()));
 // students: refresh lessons when coming back to the app
 if (ROLE === "student")
   document.addEventListener("visibilitychange", () => {

@@ -1,5 +1,6 @@
 import { db, settings, dayKey } from "../db.js";
 import { PROFILE, CENTER } from "../profile.js";
+import { packMeta } from "../demo.js";
 import { icon, esc, ring, pct, daysUntil, fmtDuration, plural, greetingText, dailyLine, confetti, banner, german, $ } from "../ui.js";
 import { setTheme } from "../app.js";
 import { isDue, State, isMature } from "../fsrs.js";
@@ -105,7 +106,7 @@ export async function render(el) {
         <a class="icon-btn" href="#/focus" aria-label="Focus timer">${icon("timer")}</a>
       </div>
     </header>
-    ${PROFILE.demo ? demoBanner() : ""}
+    ${PROFILE.demo ? demoBanner() : PROFILE.role === "pack" ? packBanner() : ""}
 
     <div class="grid grid-hero">
       <section class="card card-hero pad-lg" style="display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:260px">
@@ -294,4 +295,15 @@ function demoBanner() {
       ${wa ? `<a class="btn" href="https://wa.me/${encodeURIComponent(wa)}?text=${msg}" target="_blank" rel="noopener">${icon("heart", 16)} Get this for your center</a>` : ""}
     </div>
   </section>`;
+}
+
+function packBanner() {
+  const m = packMeta();
+  if (!m) return "";
+  const ar = document.documentElement.lang === "ar";
+  return `<section class="card pack-banner"><span class="avatar lg">${esc((m.teacher || "?")[0])}</span>
+    <div class="grow stack-sm"><div class="eyebrow">${esc(m.teacher || "")}${m.subject ? ` · ${esc(m.subject)}` : ""}</div>
+      <h2 class="h2" dir="auto">${esc(m.title || "")}</h2>${m.message ? `<p class="small muted" dir="auto">${esc(m.message)}</p>` : ""}</div>
+    <div class="demo-actions"><a class="btn primary" href="#/qbank">${icon("play", 16)} ${ar ? "ابدأ الأسئلة" : "Start questions"}</a>
+      <a class="btn" href="#/review">${icon("cards", 16)} ${ar ? "راجع الكروت" : "Review cards"}</a></div></section>`;
 }

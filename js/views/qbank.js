@@ -154,6 +154,16 @@ export async function render(el, [subjectId = "", docId = ""]) {
         }
         return;
       }
+      if (e.target.closest("[data-edit]")) {
+        const { editData } = await import("./teacher.js");
+        const d = await editData("mcq", q);
+        if (d) {
+          Object.assign(q, { stem: d.stem, options: d.options, answerIndex: d.answerIndex, pearl: d.pearl });
+          await db.put("questions", q);
+          draw();
+        }
+        return;
+      }
       if (e.target.closest("[data-flag]")) {
         q.flagged = !q.flagged;
         await db.put("questions", q);
@@ -178,6 +188,7 @@ function qRow(q, s, d) {
         <div class="small" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(q.stem)}</div>
       </div>
       <button class="icon-btn ${q.flagged ? "active" : ""}" data-flag aria-label="${q.flagged ? "Unflag" : "Flag"} question">${icon("flag", 18)}</button>
+      <button class="icon-btn author-only" data-edit aria-label="Edit question">${icon("edit", 18)}</button>
       <button class="icon-btn" data-del aria-label="Delete question">${icon("trash", 18)}</button>
     </div>
     <div class="qdet" hidden style="margin-top:12px">

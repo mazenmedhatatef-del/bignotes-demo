@@ -1,5 +1,5 @@
 // Offline support: app shell precached, CDN libs + fonts cached on first use.
-const VERSION = "bignotes-app-v2.0.0";
+const VERSION = "bignotes-app-v2.1.0";
 const SHELL = [
   "./",
   "./index.html",
@@ -37,13 +37,12 @@ const SHELL = [
   "./js/views/welcome.js",
   "./js/views/teacher.js",
   "./js/views/student.js",
+  "./js/views/author.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
-  "./assets/fonts/fonts.json",
-  "./assets/fonts/Surgena-SemiBold.ttf",
-];
+  ];
 const RUNTIME_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {

@@ -334,7 +334,17 @@ function itemCard(it, i) {
 }
 
 async function editItem(it) {
-  const d = structuredClone(it.data);
+  const d = await editData(it.kind, it.data);
+  if (!d) return false;
+  await T.updateItem(it.id, { data: d, approved: true });
+  toast(L("اتحفظ", "Saved"), "success");
+  return true;
+}
+
+/** Edit form for one question / card / problem. Returns the edited copy, or null if cancelled. */
+export async function editData(kind, data) {
+  const it = { kind };
+  const d = structuredClone(data);
   let body;
   if (it.kind === "mcq")
     body = `<div class="stack"><div class="field"><label>${L("السؤال", "Question")}</label><textarea class="input" id="eStem" rows="3" dir="auto">${esc(d.stem)}</textarea></div>
@@ -355,7 +365,7 @@ async function editItem(it) {
     actions: [
       { label: L("إلغاء", "Cancel"), kind: "ghost", value: () => null },
       {
-        label: L("حفظ واعتماد", "Save & approve"),
+        label: L("حفظ", "Save"),
         kind: "primary",
         value: (root) => {
           if (it.kind === "mcq") {
@@ -376,10 +386,7 @@ async function editItem(it) {
       },
     ],
   });
-  if (r !== "save") return false;
-  await T.updateItem(it.id, { data: d, approved: true });
-  toast(L("اتحفظ", "Saved"), "success");
-  return true;
+  return r === "save" ? d : null;
 }
 
 async function generateMore(l, done) {

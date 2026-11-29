@@ -1,7 +1,7 @@
 {
-  "name": "BigNotes — Med Study",
+  "name": "BigNotes — مذاكرة وامتحانات",
   "short_name": "BigNotes",
-  "description": "Turn lecture PDFs into MCQs, flashcards and clinical cases.",
+  "description": "أسئلة وكروت ومسائل من دروس مدرسك، للثانوية العامة والبكالوريا.",
   "start_url": "./index.html#/today",
   "scope": "./",
   "display": "standalone",
