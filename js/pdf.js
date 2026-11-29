@@ -1,7 +1,8 @@
 // PDF loading, rendering and text extraction via Mozilla pdf.js (loaded lazily from CDN, cached offline by the SW).
 
 const PDFJS_VER = "4.10.38";
-const BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/build/`;
+// legacy build = polyfilled, so it also runs on older iPadOS/Safari (the modern build needs iPadOS 17.4+)
+const BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/legacy/build/`;
 let lib;
 
 export async function pdfjs() {

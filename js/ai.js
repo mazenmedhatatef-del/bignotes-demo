@@ -186,11 +186,10 @@ export const MODEL_CHAIN = [
   "gemini-3.1-flash-lite",
   "gemini-flash-lite-latest",
   "gemini-2.5-flash",
-  "gemini-flash-latest",
 ];
 const EXH = "bignotes.exhausted";
 const MAX_WAIT = 60; // never make the student wait longer than this on one model
-const TIMEOUT_MS = 90000;
+const TIMEOUT_MS = 60000;
 
 function exhausted() {
   try {
@@ -250,36 +249,84 @@ async function callOnce(model, body, apiKey, signal) {
   }
 }
 
+/**
+ * Try models in order, but never sit on a slow one: if a request hasn't answered
+ * within HEDGE_MS, the next model is started in parallel and the first good
+ * answer wins (the others are cancelled). Failures move straight to the next model.
+ */
+const HEDGE_MS = 20000;
+function runChain(chain, body, apiKey, signal, onModel) {
+  return new Promise((resolve) => {
+    const failures = [];
+    const live = new Map(); // model -> AbortController
+    let next = 0;
+    let settled = false;
+    let hedgeTimer;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hedgeTimer);
+      live.forEach((c) => c.abort("superseded"));
+      resolve(val);
+    };
+    const armHedge = () => {
+      clearTimeout(hedgeTimer);
+      if (next < chain.length) hedgeTimer = setTimeout(start, HEDGE_MS);
+    };
+    function start() {
+      if (settled || next >= chain.length) return;
+      const m = chain[next++];
+      const ctl = new AbortController();
+      const onAbort = () => ctl.abort(signal.reason);
+      signal?.addEventListener("abort", onAbort, { once: true });
+      live.set(m, ctl);
+      onModel?.(m);
+      armHedge();
+      callOnce(m, body, apiKey, ctl.signal)
+        .then((r) => {
+          live.delete(m);
+          signal?.removeEventListener("abort", onAbort);
+          if (settled) return;
+          if (r.ok) return finish({ json: r.json });
+          failures.push({ model: m, ...r });
+          if (next < chain.length) start(); // failed → go to the next model now
+          else if (!live.size) finish({ failures });
+        })
+        .catch((e) => {
+          live.delete(m);
+          signal?.removeEventListener("abort", onAbort);
+          if (signal?.aborted) return finish({ aborted: e });
+          failures.push({ model: m, status: "network" });
+          if (next < chain.length) start();
+          else if (!live.size) finish({ failures });
+        });
+    }
+    start();
+  });
+}
+
 async function call(model, body, { signal, onWait, onModel } = {}) {
   const { apiKey } = settings.get();
   if (!apiKey) throw new AIError("Add your free Gemini API key in Settings first.", "nokey");
-  let shortWait = 0; // smallest per-minute wait seen, used if every model is briefly busy
-  let netFails = 0;
   for (let round = 0; round < 2; round++) {
     const chain = chainFor(model);
     if (!chain.length) break;
-    for (const m of chain) {
-      onModel?.(m);
-      const r = await callOnce(m, body, apiKey, signal);
-      if (r.ok) return r.json;
-      if (r.status === "network") {
-        if (++netFails >= 2) throw new AIError("Network error — check your internet connection.", "network");
-        continue;
-      }
+    const res = await runChain(chain, body, apiKey, signal, onModel);
+    if (res.json) return res.json;
+    if (res.aborted) throw res.aborted;
+    let shortWait = 0;
+    let netFails = 0;
+    for (const r of res.failures) {
+      if (r.status === "network") netFails++;
       if (r.status === 400 && /API key/i.test(r.err?.message || "")) throw new AIError("That API key isn't valid. Re-check it in Settings.", "badkey");
-      if (r.status === 429 && (r.daily || r.retrySecs > MAX_WAIT)) {
-        markExhausted(m, r.retrySecs || 24 * 3600); // used up for today → skip until reset
-        continue;
-      }
-      if (r.status === 429) shortWait = shortWait ? Math.min(shortWait, r.retrySecs || 20) : r.retrySecs || 20;
-      if (r.status === 404 || r.status === 403) {
-        markExhausted(m, 24 * 3600); // model unavailable for this key
-        continue;
-      }
-      // 429 per-minute, 500/503 busy, timeout, other → just try the next model
+      if (r.status === 429 && (r.daily || r.retrySecs > MAX_WAIT)) markExhausted(r.model, r.retrySecs || 24 * 3600); // used up today
+      else if (r.status === 429) shortWait = shortWait ? Math.min(shortWait, r.retrySecs || 20) : r.retrySecs || 20;
+      if (r.status === 404 || r.status === 403) markExhausted(r.model, 24 * 3600); // unavailable for this key
     }
-    if (round === 0 && shortWait && chainFor(model).length) {
-      const s = Math.min(MAX_WAIT, Math.ceil(shortWait));
+    if (netFails === res.failures.length) throw new AIError("Network error — check your internet connection.", "network");
+    if (round === 0 && chainFor(model).length) {
+      // every model was briefly busy: one short pause, then one more pass
+      const s = Math.min(MAX_WAIT, Math.ceil(shortWait || 8));
       onWait?.(s);
       await sleep(s * 1000 + 500);
       continue;
