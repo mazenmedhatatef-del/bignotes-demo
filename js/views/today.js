@@ -109,6 +109,9 @@ export async function render(el) {
 
     <div class="grid grid-hero">
       <section class="card card-hero pad-lg" style="display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:260px">
+        ${PROFILE.pet ? `<button class="rain-pet" id="rainPet" aria-label="${esc(PROFILE.pet.name)}, tap to say hi">
+          <span class="rain-bubble" id="rainSay">${esc(PROFILE.pet.lines[new Date().getDate() % PROFILE.pet.lines.length])}</span>
+          <img src="${PROFILE.pet.photo}" alt="" width="96" height="96" decoding="async" fetchpriority="high"><i class="rain-paw" aria-hidden="true"></i></button>` : ""}
         <div class="stack-sm">
           <div class="eyebrow" style="color:var(--primary)">${hero.eyebrow}</div>
           <h2 class="h1">${hero.title}</h2>
@@ -220,6 +223,41 @@ export async function render(el) {
       confetti({ y: 0.3 });
       banner(german() ? "Meister!" : "Goal!", `Daily goal done · ${today.items} items`);
     }, 500);
+  }
+  const pet = el.querySelector("#rainPet");
+  if (pet) {
+    let n = new Date().getDate();
+    let hideT;
+    const talk = (ms) => {
+      pet.classList.add("talk");
+      clearTimeout(hideT);
+      hideT = setTimeout(() => pet.classList.remove("talk"), ms);
+    };
+    setTimeout(() => talk(4500), 500);
+    pet.onclick = () => {
+      talk(3800);
+      n++;
+      const say = el.querySelector("#rainSay");
+      say.classList.remove("pop");
+      void say.offsetWidth;
+      say.textContent = PROFILE.pet.lines[n % PROFILE.pet.lines.length];
+      say.classList.add("pop");
+      pet.classList.remove("purr");
+      void pet.offsetWidth;
+      pet.classList.add("purr");
+      for (let k = 0; k < 6; k++) {
+        const h = document.createElement("i");
+        h.className = "rain-heart";
+        h.style.setProperty("--dx", `${(k - 2.5) * 14 + (Math.random() * 10 - 5)}px`);
+        h.style.setProperty("--d", `${0.9 + Math.random() * 0.6}s`);
+        h.style.animationDelay = `${k * 60}ms`;
+        pet.appendChild(h);
+        setTimeout(() => h.remove(), 1800);
+      }
+      try {
+        navigator.vibrate?.(8);
+      } catch {}
+    };
   }
 }
 

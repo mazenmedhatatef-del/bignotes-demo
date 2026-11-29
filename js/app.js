@@ -105,7 +105,8 @@ async function router() {
   }
 }
 
-export const THEME_BG = { ocean: "#021024", "ocean-light": "#eef7ff", scrubs: "#05080b", munich: "#f6f6f8", salad: "#f3ead8" };
+export const THEME_BG = {
+  rain: "#f6f4f1", ocean: "#021024", "ocean-light": "#eef7ff", scrubs: "#05080b", munich: "#f6f6f8", salad: "#f3ead8" };
 export function applyTheme() {
   const legacy = { dark: "ocean", light: "ocean-light" };
   const t = legacy[settings.get().theme] || settings.get().theme || "auto";

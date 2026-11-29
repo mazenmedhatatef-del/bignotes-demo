@@ -3560,3 +3560,211 @@ kbd {
   .msg-hi { top: calc(env(safe-area-inset-top) + 3vh); font-size: clamp(1.5rem, 4vw, 2.1rem); }
   .intro.is-message .letter-scene { padding-top: calc(env(safe-area-inset-top) + 3vh + 3.2rem); padding-bottom: calc(env(safe-area-inset-bottom) + 48px); }
 }
+
+/* ============================================================
+   RAIN: Lara's cat. Fluffy white, silver tabby, amber eyes, pink nose.
+   ============================================================ */
+:root[data-theme="rain"] {
+  --bg: #f6f4f1;
+  --bg-elev: #fbfaf8;
+  --surface: #ffffff;
+  --surface-2: #f1efec;
+  --surface-3: #e5e2de;
+  --border: #e6e2dd;
+  --border-strong: #cfc9c2;
+  --text: #2e3137;
+  --text-2: #565b63;
+  --text-3: #767b83;
+  --primary: #5d6876;
+  --primary-strong: #48525f;
+  --on-primary: #ffffff;
+  --primary-soft: rgba(93, 104, 118, 0.12);
+  --primary-ring: rgba(93, 104, 118, 0.35);
+  --accent-text: #b5832c;
+  --brand-dot: #c9963b;
+  --success: #4f8a6b;
+  --success-soft: rgba(79, 138, 107, 0.13);
+  --danger: #c2575f;
+  --danger-soft: rgba(194, 87, 95, 0.11);
+  --warning: #b07a1c;
+  --warning-soft: rgba(201, 150, 59, 0.16);
+  --info: #5a7fa6;
+  --info-soft: rgba(90, 127, 166, 0.12);
+  --violet: #a86a85;
+  --violet-soft: rgba(231, 169, 176, 0.22);
+  --shadow-1: 0 1px 2px rgba(60, 55, 50, 0.06), 0 6px 18px -12px rgba(60, 55, 50, 0.25);
+  --shadow-2: 0 18px 40px -18px rgba(60, 55, 50, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(201, 150, 59, 0.3), 0 12px 30px -12px rgba(201, 150, 59, 0.35);
+  --brand-grad: linear-gradient(160deg, #ffffff 0%, #dfe1e4 45%, #8f97a3 100%);
+  --brand-ink: #2e3137;
+  --glow-a: rgba(201, 150, 59, 0.2);
+  --glow-b: rgba(231, 169, 176, 0.16);
+  --page-bg:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='%237d828a' fill-opacity='.06' transform='translate(26 30) rotate(-18)'><ellipse cx='14' cy='22' rx='9' ry='8'/><circle cx='4' cy='10' r='4'/><circle cx='11' cy='4' r='4'/><circle cx='19' cy='4' r='4'/><circle cx='25' cy='11' r='4'/></g><g fill='%23c9963b' fill-opacity='.05' transform='translate(78 78) rotate(14)'><ellipse cx='14' cy='22' rx='9' ry='8'/><circle cx='4' cy='10' r='4'/><circle cx='11' cy='4' r='4'/><circle cx='19' cy='4' r='4'/><circle cx='25' cy='11' r='4'/></g></svg>"),
+    radial-gradient(90% 55% at 85% -10%, rgba(201, 150, 59, 0.14), transparent 60%),
+    radial-gradient(70% 50% at -5% 105%, rgba(231, 169, 176, 0.18), transparent 60%),
+    radial-gradient(60% 40% at 40% 40%, rgba(143, 151, 163, 0.08), transparent 70%),
+    #f6f4f1;
+  color-scheme: light;
+}
+:root[data-theme="rain"] .display em,
+:root[data-theme="rain"] .h1 em {
+  color: #b5832c;
+}
+:root[data-theme="rain"] .btn.primary {
+  background: linear-gradient(160deg, #6b7684, #4f5966);
+  box-shadow: 0 10px 24px -12px rgba(79, 89, 102, 0.7);
+}
+:root[data-theme="rain"] .nav-item[aria-current="page"] {
+  background: linear-gradient(90deg, rgba(201, 150, 59, 0.16), rgba(201, 150, 59, 0.03));
+  color: #8a6420;
+}
+:root[data-theme="rain"] .card {
+  border-color: #ebe7e2;
+}
+/* soft rain on the hero card, a nod to her name */
+:root[data-theme="rain"] .card-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(201, 150, 59, 0.16), transparent 55%),
+    radial-gradient(70% 90% at 0% 100%, rgba(231, 169, 176, 0.16), transparent 60%),
+    linear-gradient(165deg, #ffffff, #f3f1ee);
+}
+:root[data-theme="rain"] .card-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgba(93, 104, 118, 0.07) 22px 23px, transparent 23px 46px);
+  background-size: 100% 220px;
+  animation: drizzle 1.6s linear infinite;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+}
+@keyframes drizzle {
+  to { background-position: -40px 220px; }
+}
+:root[data-theme="rain"] .heatmap i[data-l="1"] { background: #e8dcc6; }
+:root[data-theme="rain"] .heatmap i[data-l="2"] { background: #d9bd84; }
+:root[data-theme="rain"] .heatmap i[data-l="3"] { background: #c9963b; }
+:root[data-theme="rain"] .heatmap i[data-l="4"] { background: #8a6420; }
+
+/* ---------- Rain herself ---------- */
+.rain-pet {
+  display: none;
+}
+:root[data-theme="rain"] .rain-pet {
+  display: block;
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.rain-pet img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px rgba(201, 150, 59, 0.45), 0 14px 28px -10px rgba(60, 55, 50, 0.5);
+  animation: rain-breathe 4.5s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rain-pet:active img {
+  transform: scale(0.94);
+}
+@keyframes rain-breathe {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+.rain-pet.purr img {
+  animation: purr 0.6s ease;
+}
+@keyframes purr {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-7deg) scale(1.04); }
+  45% { transform: rotate(6deg) scale(1.05); }
+  70% { transform: rotate(-3deg); }
+}
+.rain-paw {
+  position: absolute;
+  left: -6px;
+  bottom: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><g fill='%23c9963b'><ellipse cx='15' cy='19' rx='6' ry='5'/><circle cx='8' cy='12' r='2.6'/><circle cx='12.5' cy='8' r='2.6'/><circle cx='17.5' cy='8' r='2.6'/><circle cx='22' cy='12' r='2.6'/></g></svg>") center/22px no-repeat;
+  box-shadow: 0 4px 10px -3px rgba(60, 55, 50, 0.4);
+}
+.rain-bubble {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  width: max-content;
+  max-width: 220px;
+  padding: 10px 14px;
+  border-radius: 16px 4px 16px 16px;
+  background: #fff;
+  color: #2e3137;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 12px 28px -12px rgba(60, 55, 50, 0.5), 0 0 0 1px #ece8e3;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.9);
+  transform-origin: 90% 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rain-pet.talk .rain-bubble {
+  opacity: 1;
+  transform: none;
+}
+.rain-bubble.pop {
+  animation: bubble-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.rain-pet:not(.talk) .rain-bubble.pop {
+  animation: none;
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateX(8px) scale(0.85); }
+}
+.rain-heart {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23e7a9b0' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2 0 3.4 1.1 4.4 2.6 1-1.5 2.4-2.6 4.4-2.6 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z'/></svg>") center/contain no-repeat;
+  animation: heart-up var(--d, 1.2s) ease-out forwards;
+}
+@keyframes heart-up {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -90px) scale(1.15); }
+}
+/* keep the hero text clear of Rain */
+:root[data-theme="rain"] .card-hero .stack-sm {
+  padding-right: 120px;
+}
+@media (max-width: 720px) {
+  :root[data-theme="rain"] .rain-pet { width: 72px; height: 72px; right: 14px; top: 14px; }
+  .rain-pet img { width: 72px; height: 72px; }
+  .rain-bubble { max-width: 170px; font-size: 0.76rem; }
+  :root[data-theme="rain"] .card-hero .stack-sm { padding-right: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="rain"] .card-hero::after,
+  .rain-pet img { animation: none; }
+}

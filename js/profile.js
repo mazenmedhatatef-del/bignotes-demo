@@ -29,6 +29,20 @@ const PROFILES = {
     footer: 'made for Lara · with love from <b style="color:var(--primary)">Ahmed</b>',
     reference: "physio",
     from: "Ahmed",
+    theme: "rain",
+    pet: {
+      name: "Rain",
+      photo: "assets/rain.jpg",
+      lines: [
+        "Rain believes in you.",
+        "Rain says: one more card?",
+        "Purr-fect progress, Lara.",
+        "Rain is guarding your streak.",
+        "Slow blink. That's Rain for “I love you”.",
+        "Nap after this chapter? Rain insists.",
+        "Rain read your notes. 10/10, would sit on them.",
+      ],
+    },
     message:
       "You are going to be a great physiotherapist and every time u open this website remember that I am always proud of you and will always be there for u, love u",
     lines: [

@@ -156,7 +156,7 @@ const defaults = {
   name: PROFILE.name,
   apiKey: "",
   model: DEFAULT_MODEL,
-  theme: "auto",
+  theme: PROFILE.theme || "auto",
   themeAnim: "circle",
   german: PROFILE.german,
   dailyGoal: 100,
