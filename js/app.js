@@ -183,9 +183,16 @@ async function loadSurgena() {
 // One-time setup link: https://…/#setup=<GeminiKey>
 // The part after # never leaves the device, so the key isn't in the public code or server logs.
 function takeSetupKey() {
-  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})/);
+  // #setup=<key>  or  #setup=<key>&name=Ahmed  (one link per person → own quota + own greeting)
+  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})(?:&name=([^&]{1,40}))?/);
   if (!m) return false;
-  settings.set({ apiKey: m[1] });
+  const patch = { apiKey: m[1] };
+  if (m[2]) {
+    try {
+      patch.name = decodeURIComponent(m[2]).replace(/[<>"]/g, "").trim() || undefined;
+    } catch {}
+  }
+  settings.set(patch);
   history.replaceState(null, "", location.pathname + location.search + "#/today");
   document.querySelector(".setup-sheet")?.remove();
   setTimeout(() => toast("AI is set up on this iPad — you're ready to go", "success", 4000), 600);
