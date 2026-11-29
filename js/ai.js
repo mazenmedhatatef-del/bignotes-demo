@@ -2,11 +2,12 @@
 // Key is stored only on this device (localStorage) and sent straight to Google.
 
 import { settings } from "./db.js";
+import { PROFILE, isPhysio } from "./profile.js";
 import { pageText, pageImage } from "./pdf.js";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
 
-const SYSTEM = `You are an expert medical educator writing exam material for a SECOND-YEAR medical student (preclinical: anatomy, physiology, biochemistry, histology, pathology, pharmacology, microbiology, immunology, embryology).
+const MED_SYSTEM = `You are an expert medical educator writing exam material for a SECOND-YEAR medical student (preclinical: anatomy, physiology, biochemistry, histology, pathology, pharmacology, microbiology, immunology, embryology).
 
 Rules:
 - Use ONLY facts contained in the provided lecture pages. Never invent numbers, drugs or facts not supported by the source. If the source is thin, produce fewer items rather than padding.
@@ -36,6 +37,23 @@ High-yield notes (one sheet covering the given pages):
 - "highYield": the 3–6 facts most likely to be examined.
 - "mnemonics": only include genuinely useful, well-known mnemonics or ones you construct that are accurate; otherwise return an empty list.
 - "comparison": optional table when the content compares 2+ things (headers + rows); otherwise omit it.`;
+
+// Physiotherapy version: same rules, different audience, focus and case style.
+const PHYSIO_SYSTEM = MED_SYSTEM.replace(
+  /^You are an expert medical educator[^\n]*\n/,
+  "You are an expert physiotherapy educator writing exam material for a SECOND-YEAR physiotherapy (physical therapy) student (anatomy with a musculoskeletal and neuro focus, physiology, kinesiology, biomechanics, exercise therapy, electrotherapy, and the basics of orthopaedic, neurological and cardiopulmonary conditions).\n"
+)
+  .replace(
+    /- Favour high-yield facts:[^\n]*/,
+    "- Favour high-yield facts: muscle origin/insertion/action/nerve supply, joint biomechanics and arthrokinematics, normal ROM values, special tests (what they test and a positive sign), exercise parameters, modality indications/contraindications, typical impairments of common conditions."
+  )
+  .replace(
+    /Clinical cases \(keep within preclinical depth[\s\S]*?(?=\n\nHigh-yield notes)/,
+    `Patient cases (physiotherapy, kept at second-year depth and linked to the lecture):
+- A realistic patient (age, sex, occupation or sport, complaint, brief history) and optional assessment findings in "vitals" (e.g. pain VAS, ROM in degrees, MMT grade, special test result, posture or gait observation), then 2–4 sequential steps. Each step reveals new information and asks one single-best-answer question (4–5 options with explanations): e.g. most likely affected structure, which special test to perform, which muscle is weak, the most appropriate exercise or modality, a contraindication or precaution, how to progress treatment.
+- End with the diagnosis or main impairment and 2–4 teaching points that connect back to the lecture content.`
+  );
+const SYSTEM = isPhysio ? PHYSIO_SYSTEM : MED_SYSTEM;
 
 const optionSchema = {
   type: "OBJECT",
@@ -398,7 +416,7 @@ export async function explainMore(q, { lang = "en", signal } = {}) {
     lang === "ar"
       ? "Explain in simple Egyptian Arabic (عامية مصرية), keeping medical terms in English."
       : "Explain in simple, clear English.";
-  const prompt = `A second-year medical student got this question and wants a deeper explanation. ${langLine}
+  const prompt = `A ${PROFILE.student} got this question and wants a deeper explanation. ${langLine}
 Teach the underlying concept step by step (mechanism first), say why the correct answer is right and why the most tempting wrong option is wrong, then give a short memory hook. Max ~180 words. Use short paragraphs or bullets. No markdown headings.
 
 Question: ${q.stem}
@@ -432,7 +450,7 @@ export async function listModels(apiKey) {
 export async function askLecture({ docName, context, history, question, lang = "en", signal }) {
   const { model } = settings.get();
   const src = context.map((p) => `=== PAGE ${p.page} ===\n${p.text}`).join("\n");
-  const sys = `You are a friendly, precise medical tutor for a second-year medical student studying the lecture "${docName}".
+  const sys = `You are a friendly, precise ${isPhysio ? "physiotherapy" : "medical"} tutor for a ${PROFILE.student} studying the lecture "${docName}".
 Answer using the lecture pages below as your primary source and cite pages like (p.4). If the lecture doesn't cover something, say so briefly, then give a short, standard textbook answer marked "Beyond the lecture:".
 Be concise: short paragraphs or bullets, ~150 words unless asked for more. Explain mechanisms, not just facts. Offer a memory hook when useful.
 ${lang === "ar" ? "Reply in simple Egyptian Arabic (عامية مصرية) but keep all medical terms in English." : "Reply in clear English unless the student writes in Arabic — then reply in Egyptian Arabic with English medical terms."}

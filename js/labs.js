@@ -1,5 +1,39 @@
 // Normal lab values (conventional units), USMLE-style reference sheet.
 import { modal, esc } from "./ui.js";
+import { isPhysio } from "./profile.js";
+
+// Physiotherapy quick reference (AAOS normal ROM, Oxford MMT, reflexes, Borg).
+export const PHYSIO_REFS = [
+  ["Upper limb ROM (degrees)", [
+    ["Shoulder flexion", "0–180"], ["Shoulder extension", "0–60"], ["Shoulder abduction", "0–180"],
+    ["Shoulder internal rotation", "0–70"], ["Shoulder external rotation", "0–90"], ["Elbow flexion", "0–150"],
+    ["Forearm pronation", "0–80"], ["Forearm supination", "0–80"], ["Wrist flexion", "0–80"],
+    ["Wrist extension", "0–70"], ["Radial deviation", "0–20"], ["Ulnar deviation", "0–30"],
+  ]],
+  ["Lower limb ROM (degrees)", [
+    ["Hip flexion", "0–120"], ["Hip extension", "0–30"], ["Hip abduction", "0–45"], ["Hip adduction", "0–30"],
+    ["Hip internal rotation", "0–45"], ["Hip external rotation", "0–45"], ["Knee flexion", "0–135"],
+    ["Ankle dorsiflexion", "0–20"], ["Ankle plantarflexion", "0–50"], ["Inversion", "0–35"], ["Eversion", "0–15"],
+  ]],
+  ["Spine ROM (degrees)", [
+    ["Cervical flexion", "0–45"], ["Cervical extension", "0–45"], ["Cervical lateral flexion", "0–45"], ["Cervical rotation", "0–60"],
+    ["Thoracolumbar flexion", "0–80"], ["Thoracolumbar extension", "0–25"], ["Thoracolumbar lateral flexion", "0–35"], ["Thoracolumbar rotation", "0–45"],
+  ]],
+  ["Manual muscle testing (Oxford scale)", [
+    ["0", "No contraction"], ["1", "Flicker / trace of contraction"], ["2", "Full ROM with gravity eliminated"],
+    ["3", "Full ROM against gravity"], ["4", "Full ROM against gravity + some resistance"], ["5", "Normal strength"],
+  ]],
+  ["Deep tendon reflex grading", [
+    ["0", "Absent"], ["1+", "Diminished"], ["2+", "Normal"], ["3+", "Brisk"], ["4+", "Very brisk, with clonus"],
+  ]],
+  ["Borg rating of perceived exertion", [
+    ["6–20 scale", "6 = no exertion · 13 = somewhat hard · 20 = maximal"], ["CR-10 scale", "0 = nothing · 5 = hard · 10 = maximal"],
+  ]],
+  ["Vital signs (adult, at rest)", [
+    ["Heart rate", "60–100 bpm"], ["Respiratory rate", "12–20 /min"], ["Blood pressure", "< 120/80 mmHg"], ["SpO₂", "95–100%"],
+  ]],
+];
+export const refLabel = isPhysio ? "Norms" : "Labs";
 
 export const LABS = [
   ["Serum electrolytes & renal", [
@@ -31,14 +65,15 @@ export const LABS = [
 ];
 
 export function openLabs() {
-  const body = `<input class="input" id="labq" placeholder="Search (e.g. potassium, ALT, pH)" style="margin-bottom:16px">
-    <div id="labs">${LABS.map(
+  const DATA = isPhysio ? PHYSIO_REFS : LABS;
+  const body = `<input class="input" id="labq" placeholder="${isPhysio ? "Search (e.g. hip flexion, MMT, reflex)" : "Search (e.g. potassium, ALT, pH)"}" style="margin-bottom:16px">
+    <div id="labs">${DATA.map(
       ([sec, rows]) => `<section data-sec style="margin-bottom:18px"><div class="eyebrow" style="margin-bottom:8px">${esc(sec)}</div>
       <table class="table">${rows.map(([n, v]) => `<tr data-row="${esc((n + " " + sec).toLowerCase())}"><td>${esc(n)}</td><td class="tabular" style="text-align:right;font-weight:600">${esc(v)}</td></tr>`).join("")}</table></section>`
     ).join("")}</div>
-    <p class="xs faint">Reference ranges vary slightly between labs. In exams, use the sheet your faculty provides.</p>`;
+    <p class="xs faint">${isPhysio ? "Normal values (AAOS) vary slightly between textbooks. In exams, use the values your faculty teaches." : "Reference ranges vary slightly between labs. In exams, use the sheet your faculty provides."}</p>`;
   modal({
-    title: "Lab values",
+    title: isPhysio ? "Physio norms" : "Lab values",
     body,
     wide: true,
     onMount(root) {

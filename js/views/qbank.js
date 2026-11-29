@@ -1,7 +1,7 @@
 import { db, settings, logActivity } from "../db.js";
 import { icon, esc, toast, $, $$, plural, pct, ring, rich, confirmDialog, emptyState, subjectBadge, haptic, fmtDuration, confetti, banner, german } from "../ui.js";
 import { explainMore } from "../ai.js";
-import { openLabs } from "../labs.js";
+import { openLabs, refLabel } from "../labs.js";
 import { subjectsMap, docsMap, shuffle } from "./common.js";
 import { go, session } from "../app.js";
 
@@ -241,7 +241,7 @@ export async function renderQuiz(el) {
           ${exam ? `<span class="tabular" style="font-weight:700;font-size:.95rem" id="tleft"></span>` : `<span>${revealed.filter(Boolean).length ? pct(qs.filter((x, k) => revealed[k] && answers[k] === x.answerIndex).length, revealed.filter(Boolean).length) + "% correct" : ""}</span>`}</div>
           <div class="bar"><i style="width:${((i + (a !== null ? 1 : 0)) / qs.length) * 100}%"></i></div>
         </div>
-        <button class="btn ghost sm" id="labs" aria-label="Lab values">${icon("flask", 16)}<span class="hide-sm">Labs</span></button>
+        <button class="btn ghost sm" id="labs" aria-label="${refLabel}">${icon("flask", 16)}<span class="hide-sm">${refLabel}</span></button>
         <button class="icon-btn ${q.flagged ? "active" : ""}" id="flag" aria-label="Flag question" aria-pressed="${!!q.flagged}">${icon("flag")}</button>
       </div>
       <div class="row wrap" style="gap:6px;margin-bottom:16px">${subjectBadge(s)}<span class="badge">${esc(q.topic || "General")}</span>

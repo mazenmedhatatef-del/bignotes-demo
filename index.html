@@ -24,7 +24,8 @@
     <link rel="stylesheet" href="css/app.css" />
     <script>
       try {
-        const s = JSON.parse(localStorage.getItem("bignotes.settings") || "{}");
+        const who = new URLSearchParams(location.search).get("for") || (location.pathname.toLowerCase().split("/").includes("lara") ? "lara" : "");
+        const s = JSON.parse(localStorage.getItem((who === "lara" ? "bignotes-lara" : "bignotes") + ".settings") || "{}");
         const legacy = { dark: "ocean", light: "ocean-light" };
         const pref = legacy[s.theme] || s.theme || "auto";
         document.documentElement.dataset.theme = pref === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "ocean-light" : "scrubs") : pref;

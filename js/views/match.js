@@ -1,6 +1,7 @@
 // Match — timed tap-to-pair game built from your flashcards (inspired by Quizlet's Match).
 import { db, logActivity } from "../db.js";
 import { icon, esc, $, $$, emptyState, haptic, confetti, german } from "../ui.js";
+import { PROFILE } from "../profile.js";
 import { subjectsMap, shuffle } from "./common.js";
 
 const PAIRS = 6;
@@ -9,7 +10,7 @@ const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 export async function render(el, [subjectId = ""]) {
   const [{ list: subjects, map: smap }, all] = await Promise.all([subjectsMap(), db.all("cards")]);
   const pool = all.filter((c) => !c.suspended && (!subjectId || c.subjectId === subjectId) && c.back.length <= 140);
-  const bestKey = "bignotes.match.best." + (subjectId || "all");
+  const bestKey = PROFILE.ns + ".match.best." + (subjectId || "all");
 
   if (pool.length < 3) {
     el.innerHTML = `<div class="page"><div class="card">${emptyState("cards", "Not enough cards", "Match needs at least 3 flashcards with short answers. Generate some from a lecture first.", `<a class="btn primary" href="#/cards">Back to flashcards</a>`)}</div></div>`;

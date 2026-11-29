@@ -1,4 +1,5 @@
 import { db, settings, dayKey } from "../db.js";
+import { PROFILE } from "../profile.js";
 import { icon, esc, ring, pct, daysUntil, fmtDuration, plural, greetingText, dailyLine, confetti, banner, german, $ } from "../ui.js";
 import { setTheme } from "../app.js";
 import { isDue, State, isMature } from "../fsrs.js";
@@ -136,7 +137,7 @@ export async function render(el) {
       ${stat("cards", "var(--primary)", "var(--primary-soft)", dueReview + newAvail, "Cards due today")}
       ${stat("questions", "var(--info)", "var(--info-soft)", questions.length, "Questions in bank")}
       ${stat("target", "var(--success)", "var(--success-soft)", overallAcc(questions) + "%", "Overall accuracy")}
-      ${stat("case", "var(--violet)", "var(--violet-soft)", cases.length, "Clinical cases")}
+      ${stat("case", "var(--violet)", "var(--violet-soft)", cases.length, PROFILE.casesLabel)}
     </div>
 
     <div class="grid grid-hero" style="margin-top:16px">
@@ -212,7 +213,7 @@ export async function render(el) {
   };
 
   // daily goal reached → celebrate once per day
-  const key = "bignotes.goalCelebrated";
+  const key = PROFILE.ns + ".goalCelebrated";
   if (today.items >= goal && localStorage.getItem(key) !== dayKey()) {
     localStorage.setItem(key, dayKey());
     setTimeout(() => {

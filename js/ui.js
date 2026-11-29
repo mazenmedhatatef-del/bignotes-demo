@@ -1,4 +1,5 @@
 // Shared UI helpers: icons, escaping, toasts, modals, formatting, rings.
+import { PROFILE, key } from "./profile.js";
 
 const P = {
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
@@ -208,9 +209,10 @@ export function subjectBadge(s) {
 // ---------- Hazim touches ----------
 export const german = () => {
   try {
-    return JSON.parse(localStorage.getItem("bignotes.settings") || "{}").german !== false;
+    const g = JSON.parse(localStorage.getItem(key("settings")) || "{}").german;
+    return g === undefined ? PROFILE.german : g !== false;
   } catch {
-    return true;
+    return PROFILE.german;
   }
 };
 
@@ -297,7 +299,8 @@ const LINES = [
   "Small reps, big trophies. Weiter so.",
   "Rotate the squad: cards, then MCQs, then a case.",
 ];
-export const dailyLine = () => LINES[Math.floor(Date.now() / 86400000) % LINES.length];
+const PLINES = PROFILE.lines || LINES;
+export const dailyLine = () => PLINES[Math.floor(Date.now() / 86400000) % PLINES.length];
 
 export function greetingText() {
   const h = new Date().getHours();

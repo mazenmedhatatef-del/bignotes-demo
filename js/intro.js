@@ -1,13 +1,19 @@
-// Cinematic launch: full intro the first time, a short heartbeat greeting once a day after that.
+// Cinematic launch: full intro the first time, then a short greeting.
+// Profiles with a personal message (e.g. Lara ← Ahmed) get a letter that unfolds
+// after the intro, and the message greets her every time she opens the app.
 import { settings } from "./db.js";
 import { esc, greetingText, dailyLine } from "./ui.js";
+import { PROFILE, key } from "./profile.js";
 
-const SEEN = "bignotes.introSeen";
-const LAST = "bignotes.greetDay";
+const SEEN = key("introSeen");
+const LAST = key("greetDay");
+const MSG_SESSION = key("msgShown");
 const today = () => new Date().toDateString();
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const ECG = "M0 70 H150 L170 70 L182 52 L194 70 H232 L246 70 L258 14 L272 122 L286 46 L298 70 H340 L362 70 Q380 40 398 70 H600";
+const HEART = "M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2 0 3.4 1.1 4.4 2.6 1-1.5 2.4-2.6 4.4-2.6 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z";
+const ARROW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
 
 function shell(inner, cls = "") {
   const el = document.createElement("div");
@@ -25,8 +31,62 @@ function letters(word, start = 0) {
   return [...word].map((c, k) => `<span style="--i:${k + start}">${esc(c)}</span>`).join("");
 }
 
+let fontLoaded = false;
+function loadLetterFont() {
+  if (fontLoaded) return;
+  fontLoaded = true;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap";
+  document.head.appendChild(l);
+}
+
+/** The letter card. `quick` = the every-open version. */
+function letterHTML({ quick = false } = {}) {
+  const words = PROFILE.message.split(/\s+/);
+  const step = quick ? 0.035 : 0.06;
+  const start = quick ? 0.55 : 1.45;
+  const text = words.map((w, k) => `<span style="--t:${(start + k * step).toFixed(2)}s">${esc(w)}</span>`).join(" ");
+  const signAt = start + words.length * step + 0.2;
+  return `<div class="letter-scene ${quick ? "quick" : ""}" style="--sign:${signAt.toFixed(2)}s">
+      ${quick ? "" : `<div class="wax-seal" aria-hidden="true"><span>${esc(PROFILE.from[0])}</span></div>`}
+      <article class="letter" aria-label="A message from ${esc(PROFILE.from)}">
+        <div class="letter-eyebrow">A message from ${esc(PROFILE.from)}</div>
+        <p class="letter-text">${text}</p>
+        <div class="letter-sign">— ${esc(PROFILE.from)}
+          <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg></div>
+      </article>
+      <button class="intro-go letter-go">${quick ? "Let's study" : "Start studying"} ${ARROW}</button>
+    </div>`;
+}
+
+/** press → light blooms from the button → app focuses in behind it */
+function launch(el, btn, resolve) {
+  if (el.classList.contains("launching")) return;
+  const r = btn.getBoundingClientRect();
+  el.style.setProperty("--cx", `${r.left + r.width / 2}px`);
+  el.style.setProperty("--cy", `${r.top + r.height / 2}px`);
+  const flash = document.createElement("div");
+  flash.className = "intro-flash";
+  el.appendChild(flash);
+  el.classList.add("launching");
+  try {
+    navigator.vibrate?.(12);
+  } catch {}
+  setTimeout(() => {
+    document.documentElement.classList.add("app-enter");
+    el.classList.add("dissolve");
+  }, 720);
+  setTimeout(() => {
+    el.remove();
+    resolve();
+  }, 1300);
+  setTimeout(() => document.documentElement.classList.remove("app-enter"), 2100);
+}
+
 /** First launch — the "wow" moment. */
 function fullIntro(name) {
+  if (PROFILE.message) loadLetterFont();
   return new Promise((resolve) => {
     const el = shell(`
       <div class="intro-stage">
@@ -38,47 +98,67 @@ function fullIntro(name) {
         <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
           <span class="intro-word">${letters("bignotes")}<i class="intro-dot"></i></span></div>
         <h1 class="intro-hi"><span class="hi-wave">Hi,</span> <span class="hi-name">${esc(name)}</span><span class="hi-period">.</span></h1>
-        <p class="intro-sub">Your lectures become questions, flashcards &amp; clinical cases.<br>Second year, <b>sorted</b>.</p>
-        <div class="intro-feats" aria-hidden="true"><span>PDF → MCQs</span><span>FSRS cards</span><span>AI tutor</span><span>Clinical cases</span></div>
-        <button class="intro-go">Let's begin <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+        <p class="intro-sub">Your lectures become questions, flashcards &amp; ${esc(PROFILE.casesLabel.toLowerCase())}.<br>${PROFILE.tagline}</p>
+        <div class="intro-feats" aria-hidden="true">${PROFILE.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+        <button class="intro-go">Let's begin ${ARROW}</button>
       </div>
       <div class="intro-powered">Powered by <b>Manzarlo</b></div>`);
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("play"));
     const go = el.querySelector(".intro-go");
-    const done = () => {
-      if (el.classList.contains("launching")) return;
+    const markSeen = () => {
       localStorage.setItem(SEEN, "1");
       localStorage.setItem(LAST, today());
-      const r = go.getBoundingClientRect();
-      el.style.setProperty("--cx", `${r.left + r.width / 2}px`);
-      el.style.setProperty("--cy", `${r.top + r.height / 2}px`);
-      // 1) press  2) light blooms from the button while the stage zooms through
-      // 3) light dissolves and the app comes into focus behind it
-      const flash = document.createElement("div");
-      flash.className = "intro-flash";
-      el.appendChild(flash);
-      el.classList.add("launching");
-      try {
-        navigator.vibrate?.(12);
-      } catch {}
+      sessionStorage.setItem(MSG_SESSION, "1");
+    };
+
+    const toLetter = () => {
+      if (el.classList.contains("to-letter")) return;
+      markSeen();
+      el.classList.add("to-letter");
       setTimeout(() => {
-        document.documentElement.classList.add("app-enter");
-        el.classList.add("dissolve");
-      }, 720);
-      setTimeout(() => {
-        el.remove();
-        resolve();
-      }, 1300);
-      setTimeout(() => document.documentElement.classList.remove("app-enter"), 2100);
+        el.insertAdjacentHTML("beforeend", letterHTML());
+        const btn = el.querySelector(".letter-go");
+        btn.onclick = () => launch(el, btn, resolve);
+        setTimeout(() => btn.focus({ preventScroll: true }), 4000);
+      }, 650);
+    };
+    const done = () => {
+      if (PROFILE.message) return toLetter();
+      markSeen();
+      launch(el, go, resolve);
     };
     go.onclick = done;
     setTimeout(() => go.focus({ preventScroll: true }), 3600);
-    el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === "Escape") && done());
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== "Escape") return;
+      const lb = el.querySelector(".letter-go");
+      if (lb) launch(el, lb, resolve);
+      else done();
+    });
   });
 }
 
-/** Every later day — 1.8 s heartbeat greeting, tap to skip. */
+/** Every open (once per session) for profiles with a personal message. */
+function messageGreeting(name) {
+  loadLetterFont();
+  return new Promise((resolve) => {
+    const el = shell(`
+      <div class="msg-hi"><span>${esc(greetingText())},</span> <b class="hi-name">${esc(name)}</b></div>
+      ${letterHTML({ quick: true })}
+      <div class="intro-powered">Powered by <b>Manzarlo</b></div>`, "is-message");
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("play"));
+    sessionStorage.setItem(MSG_SESSION, "1");
+    localStorage.setItem(LAST, today());
+    const btn = el.querySelector(".letter-go");
+    btn.onclick = () => launch(el, btn, resolve);
+    el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === "Escape") && launch(el, btn, resolve));
+    setTimeout(() => btn.focus({ preventScroll: true }), 1500);
+  });
+}
+
+/** Once a day — 2 s heartbeat greeting, tap to skip. */
 function dailyGreeting(name) {
   return new Promise((resolve) => {
     const el = shell(`
@@ -108,14 +188,19 @@ function dailyGreeting(name) {
   });
 }
 
-export function runIntro({ force = false } = {}) {
+export function runIntro({ force = false, message = false } = {}) {
+  const s = settings.get();
+  const name = (s.name || PROFILE.name).trim();
+  if (message && PROFILE.message) return messageGreeting(name);
   if (reduced() && !force) {
     localStorage.setItem(SEEN, "1");
+    if (PROFILE.message && !sessionStorage.getItem(MSG_SESSION)) return messageGreeting(name);
     return Promise.resolve();
   }
-  const s = settings.get();
-  const name = (s.name || "Hazim").trim();
   if (force || !localStorage.getItem(SEEN)) return fullIntro(name);
+  if (PROFILE.message && !sessionStorage.getItem(MSG_SESSION)) return messageGreeting(name);
   if (s.dailyGreeting !== false && localStorage.getItem(LAST) !== today()) return dailyGreeting(name);
   return Promise.resolve();
 }
+
+export const hasMessage = !!PROFILE.message;

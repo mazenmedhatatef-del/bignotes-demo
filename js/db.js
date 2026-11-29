@@ -1,6 +1,8 @@
 // Tiny promise wrapper around IndexedDB. Everything lives on the iPad — no server.
 
-const DB_NAME = "bignotes";
+import { PROFILE, key } from "./profile.js";
+
+const DB_NAME = PROFILE.ns; // "bignotes" for Hazim (original), "bignotes-lara" for Lara
 const DB_VERSION = 2;
 export const STORES = ["subjects", "docs", "blobs", "questions", "cards", "cases", "notes", "log"];
 
@@ -149,14 +151,14 @@ function emit(store) {
 // ---------- Settings (small, sync) ----------
 import { DEFAULT_API_KEY, DEFAULT_MODEL } from "./config.js";
 
-const SKEY = "bignotes.settings";
+const SKEY = key("settings");
 const defaults = {
-  name: "Hazim",
+  name: PROFILE.name,
   apiKey: "",
   model: DEFAULT_MODEL,
   theme: "auto",
   themeAnim: "circle",
-  german: true,
+  german: PROFILE.german,
   dailyGoal: 100,
   newCardsPerDay: 30,
   retention: 0.9,

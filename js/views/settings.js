@@ -1,6 +1,7 @@
 import { settings, exportAll, importAll, db, STORES } from "../db.js";
 import { icon, esc, toast, $, confirmDialog } from "../ui.js";
 import { listModels } from "../ai.js";
+import { PROFILE } from "../profile.js";
 import { setTheme, THEME_ANIMS } from "../app.js";
 
 export async function render(el) {
@@ -88,7 +89,7 @@ export async function render(el) {
         <div class="row between wrap">
           <div><h2 class="h3">Welcome intro</h2><p class="small faint">The launch animation · a short greeting once a day.</p></div>
           <div class="row"><label class="switch"><input type="checkbox" id="dailyGreet" ${s.dailyGreeting !== false ? "checked" : ""} aria-label="Daily greeting"><span></span></label>
-          <button class="btn" id="replayIntro">${icon("play", 16)} Replay intro</button></div>
+          <button class="btn" id="replayIntro">${icon("play", 16)} Replay intro</button>${PROFILE.message ? `<button class="btn primary" id="readMsg">${icon("heart", 16)} Message from ${esc(PROFILE.from)}</button>` : ""}</div>
         </div>
       </section>
 
@@ -103,7 +104,7 @@ export async function render(el) {
         <div class="divider"></div>
         <button class="btn danger sm" id="wipe" style="align-self:flex-start">${icon("trash", 14)} Erase all data</button>
       </section>
-      <p class="xs faint" style="text-align:center;margin-top:24px">BigNotes · made for Hazim · <span style="color:var(--primary);font-weight:700">Mia san mia</span> · v1.2 · Powered by <b style="font-family:var(--font-display);color:var(--text);letter-spacing:.04em">Manzarlo</b></p>
+      <p class="xs faint" style="text-align:center;margin-top:24px">BigNotes · ${PROFILE.footer} · v1.3 · Powered by <b style="font-family:var(--font-display);color:var(--text);letter-spacing:.04em">Manzarlo</b></p>
     </div>`;
 
     const num = (id, key, min = 0) =>
@@ -170,6 +171,8 @@ export async function render(el) {
       }
     };
     $("#replayIntro", el).onclick = () => import("../intro.js").then((m) => m.runIntro({ force: true }));
+    const rm = $("#readMsg", el);
+    if (rm) rm.onclick = () => import("../intro.js").then((m) => m.runIntro({ message: true }));
     $("#dailyGreet", el).onchange = (e) => settings.set({ dailyGreeting: e.target.checked });
     $("#exp", el).onclick = () => doExport(false);
     $("#expAll", el).onclick = () => doExport(true);

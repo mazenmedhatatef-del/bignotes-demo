@@ -1,6 +1,7 @@
 import { db, settings, onChange } from "./db.js";
 import { icon, $, esc, toast } from "./ui.js";
 import { isDue } from "./fsrs.js";
+import { PROFILE } from "./profile.js";
 
 const NAV = [
   { group: "Study" },
@@ -10,7 +11,7 @@ const NAV = [
   { group: "Practice" },
   { path: "qbank", label: "Question bank", short: "Qbank", icon: "questions", badge: "q" },
   { path: "cards", label: "Flashcards", short: "Cards", icon: "cards", badge: "due" },
-  { path: "cases", label: "Clinical cases", short: "Cases", icon: "case" },
+  { path: "cases", label: PROFILE.casesLabel, short: "Cases", icon: "case" },
   { path: "match", label: "Match game", icon: "zap" },
   { group: "Tools" },
   { path: "focus", label: "Focus timer", icon: "timer" },

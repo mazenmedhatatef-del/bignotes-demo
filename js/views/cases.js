@@ -2,7 +2,8 @@ import { db, logActivity } from "../db.js";
 import { icon, esc, $, $$, emptyState, subjectBadge, confirmDialog, haptic, pct, ring } from "../ui.js";
 import { subjectsMap, docsMap } from "./common.js";
 import { go } from "../app.js";
-import { openLabs } from "../labs.js";
+import { openLabs, refLabel } from "../labs.js";
+import { PROFILE } from "../profile.js";
 
 const L = "ABCDEFGH";
 
@@ -15,7 +16,7 @@ export async function render(el, [docId = ""]) {
       .sort((a, b) => (a.attempts ? 1 : 0) - (b.attempts ? 1 : 0) || b.createdAt - a.createdAt);
     el.innerHTML = `<div class="page">
       <header class="page-head">
-        <div><div class="eyebrow">Practice</div><h1 class="h1" style="margin-top:6px">Clinical cases</h1>
+        <div><div class="eyebrow">Practice</div><h1 class="h1" style="margin-top:6px">${esc(PROFILE.casesLabel)}</h1>
         <p class="small faint" style="margin-top:6px">${docId && dmap[docId] ? `From ${esc(dmap[docId].name)} · <a href="#/cases" style="color:var(--primary)">show all</a>` : "Patients built from your lectures — work through them step by step."}</p></div>
         ${all.length ? `<div class="actions"><select class="select" id="sf" style="width:auto"><option value="">All subjects</option>${subjects.map((s) => `<option value="${s.id}" ${s.id === subj ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>` : ""}
       </header>
@@ -62,7 +63,7 @@ export async function renderCase(el, [id]) {
         <a class="icon-btn" href="#/cases" aria-label="Close case">${icon("x")}</a>
         <div class="grow"><div class="row between xs faint" style="margin-bottom:6px"><span>Clinical case</span><span class="tabular">Step ${Math.min(step + 1, c.steps.length)} of ${c.steps.length}</span></div>
         <div class="bar"><i style="width:${(answers.length / c.steps.length) * 100}%;background:var(--violet)"></i></div></div>
-        <button class="btn ghost sm" id="labs" aria-label="Lab values">${icon("flask", 16)}<span class="hide-sm">Labs</span></button>
+        <button class="btn ghost sm" id="labs" aria-label="${refLabel}">${icon("flask", 16)}<span class="hide-sm">${refLabel}</span></button>
       </div>
 
       <div class="card card-hero pad-lg">
