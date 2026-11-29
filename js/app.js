@@ -184,7 +184,7 @@ async function loadSurgena() {
 // The part after # never leaves the device, so the key isn't in the public code or server logs.
 function takeSetupKey() {
   // #setup=<key>  or  #setup=<key>&name=Ahmed  (one link per person → own quota + own greeting)
-  const m = location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})(?:&name=([^&]{1,40}))?/);
+  const m = location.hash.match(/^#setup=([A-Za-z0-9_.-]{20,})(?:&name=([^&]{1,40}))?/);
   if (!m) return false;
   const patch = { apiKey: m[1] };
   if (m[2]) {

@@ -150,7 +150,7 @@ export async function render(el) {
     $("#test", el).onclick = async () => {
       const raw = $("#key", el).value.trim();
       // accept the whole setup link as well as the bare key
-      const key = (raw.match(/AIza[0-9A-Za-z_-]{30,}/) || [raw])[0];
+      const key = (raw.match(/AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{20,}/) || [raw])[0];
       const msg = $("#keyMsg", el);
       if (!key) {
         settings.set({ apiKey: "" });

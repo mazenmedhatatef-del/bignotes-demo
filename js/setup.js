@@ -5,7 +5,7 @@ import { icon, toast } from "./ui.js";
 
 /** Pull a Gemini key out of anything: the full setup link, or the bare key. */
 export function extractKey(text) {
-  const m = String(text || "").match(/AIza[0-9A-Za-z_-]{30,}/);
+  const m = String(text || "").match(/AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{20,}/);
   return m ? m[0] : null;
 }
 
