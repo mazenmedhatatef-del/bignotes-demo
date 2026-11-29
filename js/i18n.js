@@ -72,7 +72,7 @@ export const AR = {
   "From this lesson": "من الدرس ده", "Quiz this lesson": "امتحن نفسك في الدرس", New: "جديد", Space: "مسافة", "Show answer": "اعرض الإجابة",
   "Exam in": "الامتحان بعد", "Search questions or topics": "دوّر في الأسئلة", "Switch light or dark": "فاتح أو غامق",
   "Live AI writing is switched on during the presentation.": "الذكاء الاصطناعي بيكتب لايف من حساب المدرس.",
-  "Welcome to": "أهلًا بيك في", "Let's begin": "يلا نبدأ", "Every lesson,": "كل درس،", "exam-ready": "جاهز للامتحان",
+  "Welcome to": "أهلًا بيك في", "Hi,": "أهلًا", "Hi": "أهلًا", "Let's begin": "يلا نبدأ", "Every lesson,": "كل درس،", "exam-ready": "جاهز للامتحان",
   "Your lessons become questions, flashcards & step-by-step problems.": "دروسك بتتحول لأسئلة وكروت ومسائل خطوة بخطوة.",
   "PDF → MCQs": "PDF ← أسئلة", "Smart flashcards": "كروت ذكية", "AI tutor": "مساعد ذكي", "Arabic & English": "عربي وإنجليزي",
   "Your PDFs → exam practice,": "مذكراتك ← تدريب امتحانات،", "in seconds": "في ثواني", "Prepared for": "متجهّز لـ",

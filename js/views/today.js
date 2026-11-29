@@ -284,10 +284,10 @@ function demoBanner() {
     <div class="grow stack-sm">
       <div class="row wrap" style="gap:8px"><span class="demo-live"><i></i> Live demo</span>${CENTER ? `<span class="badge">Prepared for ${esc(CENTER)}</span>` : ""}</div>
       ${document.documentElement.lang === "ar"
-        ? `<h2 class="h2">مذكرتك ← بنك أسئلة كامل، <em>في دقايق</em>.</h2>
-      <p class="small muted" style="max-width:640px">ده عرض تجريبي فيه درسين: <b>فيزياء</b> بالإنجليزي و<b>أحياء</b> بالعربي. المدرس بيرفع المذكرة، والذكاء الاصطناعي يكتب أسئلة بابل شيت بشرحها وكروت ومسائل وملخص، والمدرس يراجعها وينشرها لطلابه، ويتابع كل طالب من لوحة التحكم.</p>`
-        : `<h2 class="h2">Your PDFs → exam practice, <em>in seconds</em>.</h2>
-      <p class="small muted" style="max-width:640px">Two sample lessons are loaded: <b>Physics</b> in English and <b>Biology</b> in Arabic. The teacher uploads a PDF, the AI writes bubble-sheet MCQs with explanations, flashcards, problems and a revision sheet, the teacher reviews and publishes them, then follows every student from the dashboard.</p>`}
+        ? `<h2 class="h2">ملزمتك ← بنك أسئلة لطلابك، <em>في لينك واحد</em>.</h2>
+      <p class="small muted" style="max-width:640px">ده عرض تجريبي فيه درسين: <b>فيزياء</b> بالإنجليزي و<b>أحياء</b> بالعربي. حضرتك تبعت ملزمة الدرس، وإحنا نطلّع منها أسئلة بابل شيت بشرحها وكروت ومسائل وملخص، وحضرتك تراجعها. بعدها طلابك ياخدوا لينك يذاكروا منه على الموبايل من غير تسجيل. <span class="faint">متابعة كل طالب ودرجاته: قريبًا.</span></p>`
+        : `<h2 class="h2">Your PDFs → practice for your students, <em>in one link</em>.</h2>
+      <p class="small muted" style="max-width:640px">Two sample lessons are loaded: <b>Physics</b> in English and <b>Biology</b> in Arabic. You send us your lesson PDF, we turn it into bubble-sheet MCQs with explanations, flashcards, problems and a revision sheet, and you review them. Your students then get a link and study on their phones, no sign-up. <span class="faint">Tracking each student's progress: coming soon.</span></p>`}
     </div>
     <div class="demo-actions">
       <a class="btn primary" href="#/qbank">${icon("play", 16)} Try the sample quiz</a>
