@@ -278,7 +278,11 @@ function overallAcc(qs) {
 
 function demoBanner() {
   const wa = PROFILE.contact?.whatsapp;
-  const msg = encodeURIComponent(`Hi Manzarlo, I saw the BigNotes demo${CENTER ? ` for ${CENTER}` : ""} and I'd like it for my students.`);
+  const msg = encodeURIComponent(
+    document.documentElement.lang === "ar"
+      ? `السلام عليكم، شفت العرض التجريبي بتاع BigNotes${CENTER ? ` (${CENTER})` : ""} وعايز أجربه مع طلابي.`
+      : `Hi Manzarlo, I saw the BigNotes demo${CENTER ? ` for ${CENTER}` : ""} and I'd like it for my students.`
+  );
   return `<section class="demo-banner card">
     <div class="demo-glow" aria-hidden="true"></div>
     <div class="grow stack-sm">

@@ -104,7 +104,8 @@ code.code { font-family: Consolas, ui-monospace, monospace; letter-spacing: .08e
 .quiz .card-hero > .grow .row.wrap { flex-wrap: wrap; }
 
 /* the brand word is spelled letter by letter: keep it left-to-right inside the Arabic page */
-.intro-brand, .intro-word { direction: ltr; }
+.intro-brand { direction: ltr; }
+.intro-word { direction: ltr; unicode-bidi: isolate; }
 
 /* short screens (small laptops, phones in landscape): the intro must fit above "Powered by" */
 @media (max-height: 700px) {
