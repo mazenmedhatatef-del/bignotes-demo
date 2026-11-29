@@ -37,7 +37,7 @@ function loadLetterFont() {
   fontLoaded = true;
   const l = document.createElement("link");
   l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&display=swap";
+  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap";
   document.head.appendChild(l);
 }
 
@@ -60,7 +60,7 @@ function letterHTML({ quick = false } = {}) {
   const env = quick
     ? ""
     : `<div class="envelope" aria-hidden="true">
-        <div class="env-back"></div><div class="env-peek"></div><div class="env-front"></div>
+        <div class="env-back"></div><div class="env-peek"></div><div class="env-front"><span class="env-to">For ${esc(PROFILE.name)}</span></div>
         <div class="env-flap"></div>
         <div class="wax-seal"><i class="half l"></i><i class="half r"></i><span>${esc(PROFILE.from[0])}</span></div>
       </div>`;
@@ -69,8 +69,9 @@ function letterHTML({ quick = false } = {}) {
       ${env}
       <article class="letter" aria-label="A message from ${esc(PROFILE.from)}">
         <svg class="letter-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
-        <div class="letter-eyebrow">A message from ${esc(PROFILE.from)}</div>
+        <div class="letter-salute">For ${esc(PROFILE.name)},</div>
         <p class="letter-text"><span class="ghost" aria-hidden="true">${esc(PROFILE.message)}</span><span class="typed-wrap" aria-hidden="true"><span class="typed"></span><i class="caret"></i></span><span class="sr-only">${esc(PROFILE.message)}</span></p>
+        <div class="letter-closing">Always yours,</div>
         <div class="letter-sign"><span class="sig">${esc(PROFILE.from)}</span>
           <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
           <span class="sparks" aria-hidden="true">${"<i></i>".repeat(8)}</span></div>

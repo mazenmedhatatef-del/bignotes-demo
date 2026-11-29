@@ -3157,3 +3157,120 @@ kbd {
   .letter, .letter-sign .sig, .letter-heart path, .sparks i, .envelope, .wax-seal .half,
   .intro .letter-scene.typed-done .letter-go { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
+
+/* ============================================================
+   PARCHMENT: aged love-letter paper (overrides the pink letter)
+   ============================================================ */
+.letter {
+  --ink: #2a1a0f;
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 44px 46px 34px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(120% 90% at 18% 12%, rgba(120, 60, 15, 0.38), transparent 42%),
+    radial-gradient(90% 70% at 92% 88%, rgba(110, 55, 15, 0.42), transparent 45%),
+    radial-gradient(60% 40% at 78% 22%, rgba(150, 90, 35, 0.18), transparent 60%),
+    radial-gradient(50% 35% at 30% 75%, rgba(150, 90, 35, 0.16), transparent 60%),
+    linear-gradient(175deg, #ecd6ab 0%, #e2c38f 45%, #d8b47c 100%);
+  box-shadow:
+    inset 0 0 70px rgba(95, 48, 12, 0.55),
+    inset 0 0 18px rgba(80, 40, 10, 0.45),
+    0 40px 90px -30px rgba(20, 5, 0, 0.95),
+    0 0 60px -14px rgba(255, 200, 140, 0.35);
+}
+.letter::before {
+  /* faint fold lines */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 33%, rgba(90, 50, 15, 0.12) 33.2%, transparent 33.6%, transparent 66.4%, rgba(90, 50, 15, 0.1) 66.6%, transparent 67%);
+}
+.letter-mark {
+  fill: #6b2a12;
+  opacity: 0.07;
+}
+.letter-salute {
+  font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.6vw, 2.5rem);
+  line-height: 1.1;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.letter-text {
+  font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 3.5vw, 1.95rem);
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  text-shadow: 0 0 0.6px rgba(42, 26, 15, 0.5);
+}
+.caret {
+  background: #5a2a12;
+}
+.letter-closing {
+  font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  margin-top: 26px;
+  opacity: 0;
+}
+.typed-done .letter-closing {
+  animation: ink 0.7s ease forwards;
+}
+@keyframes ink {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.letter-sign {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+.letter-sign .sig {
+  color: #3b1a0c;
+  font-size: 2.9rem;
+}
+.typed-done .letter-sign .sig {
+  animation-delay: 0.6s;
+}
+.letter-heart path {
+  stroke: #8b1a2b;
+}
+@keyframes heart-fill { to { fill: #8b1a2b; } }
+.typed-done .letter-heart path {
+  animation: heart-draw 0.9s ease 1.7s forwards, heart-fill 0.4s ease 2.5s forwards, heart-beat 1.3s ease-in-out 2.9s infinite;
+}
+.sparks { right: auto; left: 170px; }
+.sparks i { background: #c58a3a; }
+.sparks i:nth-child(even) { background: #8b1a2b; }
+.typed-done .sparks i { animation-delay: 2.55s; }
+
+/* envelope: vintage kraft with "For Lara" */
+.env-back { background: linear-gradient(160deg, #c9a173, #a97b4c); }
+.env-peek { background: linear-gradient(175deg, #ecd6ab, #d8b47c); }
+.env-front { background: linear-gradient(170deg, #ddbb8c, #c79b68); box-shadow: inset 0 -12px 30px rgba(90, 50, 15, 0.25); }
+.env-flap { background: linear-gradient(180deg, #d4ad7c, #bd8f5c); }
+.env-to {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  text-align: center;
+  font-family: "Great Vibes", "Caveat", cursive;
+  font-size: clamp(1.9rem, 5vw, 2.4rem);
+  color: #3b1a0c;
+  opacity: 0.85;
+}
+.wax-seal { top: 56%; }
+
+@media (max-height: 720px) {
+  .letter { padding: 28px 28px 20px; }
+  .letter-text { font-size: 1.35rem; }
+  .letter-closing { margin-top: 14px; }
+}
