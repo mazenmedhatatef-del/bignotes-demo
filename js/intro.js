@@ -37,27 +37,76 @@ function loadLetterFont() {
   fontLoaded = true;
   const l = document.createElement("link");
   l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap";
+  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&display=swap";
   document.head.appendChild(l);
 }
 
-/** The letter card. `quick` = the every-open version. */
+/** Romantic scene: drifting petals + warm bokeh. */
+function romanceBG() {
+  const petals = Array.from({ length: 16 }, (_, k) => {
+    const x = (k * 61) % 100;
+    const d = 9 + (k % 5) * 2.2;
+    const s = 10 + (k % 4) * 4;
+    return `<i class="petal" style="--x:${x}%;--d:${d}s;--s:${s}px;--delay:${-(k * 1.3).toFixed(1)}s;--r:${(k * 47) % 360}deg"></i>`;
+  }).join("");
+  const bokeh = Array.from({ length: 10 }, (_, k) =>
+    `<i class="bokeh" style="--x:${(k * 37 + 7) % 100}%;--y:${(k * 53 + 11) % 100}%;--s:${40 + (k % 4) * 30}px;--d:${7 + (k % 3) * 3}s;--delay:${-(k * 0.8).toFixed(1)}s"></i>`
+  ).join("");
+  return `<div class="romance-bg" aria-hidden="true">${bokeh}${petals}</div>`;
+}
+
+/** The letter card. `quick` = the every-open version (no envelope, faster typing). */
 function letterHTML({ quick = false } = {}) {
-  const words = PROFILE.message.split(/\s+/);
-  const step = quick ? 0.035 : 0.06;
-  const start = quick ? 0.55 : 1.45;
-  const text = words.map((w, k) => `<span style="--t:${(start + k * step).toFixed(2)}s">${esc(w)}</span>`).join(" ");
-  const signAt = start + words.length * step + 0.2;
-  return `<div class="letter-scene ${quick ? "quick" : ""}" style="--sign:${signAt.toFixed(2)}s">
-      ${quick ? "" : `<div class="wax-seal" aria-hidden="true"><span>${esc(PROFILE.from[0])}</span></div>`}
+  const env = quick
+    ? ""
+    : `<div class="envelope" aria-hidden="true">
+        <div class="env-back"></div><div class="env-peek"></div><div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal"><i class="half l"></i><i class="half r"></i><span>${esc(PROFILE.from[0])}</span></div>
+      </div>`;
+  return `<div class="letter-scene ${quick ? "quick" : "full"}">
+      ${romanceBG()}
+      ${env}
       <article class="letter" aria-label="A message from ${esc(PROFILE.from)}">
+        <svg class="letter-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
         <div class="letter-eyebrow">A message from ${esc(PROFILE.from)}</div>
-        <p class="letter-text">${text}</p>
-        <div class="letter-sign">— ${esc(PROFILE.from)}
-          <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg></div>
+        <p class="letter-text"><span class="ghost" aria-hidden="true">${esc(PROFILE.message)}</span><span class="typed-wrap" aria-hidden="true"><span class="typed"></span><i class="caret"></i></span><span class="sr-only">${esc(PROFILE.message)}</span></p>
+        <div class="letter-sign"><span class="sig">${esc(PROFILE.from)}</span>
+          <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
+          <span class="sparks" aria-hidden="true">${"<i></i>".repeat(8)}</span></div>
       </article>
       <button class="intro-go letter-go">${quick ? "Let's study" : "Start studying"} ${ARROW}</button>
     </div>`;
+}
+
+/** Types the message character by character; tap the letter to finish instantly. */
+function typeMessage(scene, { delay = 0, speed = 34 } = {}) {
+  const out = scene.querySelector(".typed");
+  const letter = scene.querySelector(".letter");
+  const text = PROFILE.message;
+  let i = 0;
+  let timer;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    out.textContent = text;
+    scene.classList.add("typed-done");
+  };
+  const tick = () => {
+    if (finished) return;
+    i++;
+    out.textContent = text.slice(0, i);
+    if (i >= text.length) return finish();
+    const ch = text[i - 1];
+    const pause = ch === "," ? 260 : ch === "." ? 380 : ch === " " ? speed * 0.6 : speed + Math.random() * speed * 0.6;
+    timer = setTimeout(tick, pause);
+  };
+  if (reduced()) finish();
+  else timer = setTimeout(tick, delay);
+  letter.addEventListener("click", finish);
+  return finish;
 }
 
 /** press → light blooms from the button → app focuses in behind it */
@@ -115,13 +164,19 @@ function fullIntro(name) {
     const toLetter = () => {
       if (el.classList.contains("to-letter")) return;
       markSeen();
-      el.classList.add("to-letter");
+      el.classList.add("to-letter", "romance");
       setTimeout(() => {
         el.insertAdjacentHTML("beforeend", letterHTML());
+        const scene = el.querySelector(".letter-scene");
+        // envelope rises → seal breaks → flap opens → letter slides out and unfolds → typing
+        requestAnimationFrame(() => scene.classList.add("env-in"));
+        setTimeout(() => scene.classList.add("seal-break"), 1100);
+        setTimeout(() => scene.classList.add("flap-open"), 1600);
+        setTimeout(() => scene.classList.add("letter-out"), 2300);
+        typeMessage(scene, { delay: 3300, speed: 36 });
         const btn = el.querySelector(".letter-go");
         btn.onclick = () => launch(el, btn, resolve);
-        setTimeout(() => btn.focus({ preventScroll: true }), 4000);
-      }, 650);
+      }, 550);
     };
     const done = () => {
       if (PROFILE.message) return toLetter();
@@ -146,15 +201,17 @@ function messageGreeting(name) {
     const el = shell(`
       <div class="msg-hi"><span>${esc(greetingText())},</span> <b class="hi-name">${esc(name)}</b></div>
       ${letterHTML({ quick: true })}
-      <div class="intro-powered">Powered by <b>Manzarlo</b></div>`, "is-message");
+      <div class="intro-powered">Powered by <b>Manzarlo</b></div>`, "is-message romance");
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("play"));
     sessionStorage.setItem(MSG_SESSION, "1");
     localStorage.setItem(LAST, today());
+    const scene = el.querySelector(".letter-scene");
+    requestAnimationFrame(() => scene.classList.add("letter-out"));
+    typeMessage(scene, { delay: 700, speed: 22 });
     const btn = el.querySelector(".letter-go");
     btn.onclick = () => launch(el, btn, resolve);
     el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === "Escape") && launch(el, btn, resolve));
-    setTimeout(() => btn.focus({ preventScroll: true }), 1500);
   });
 }
 
