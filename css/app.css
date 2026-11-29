@@ -3768,3 +3768,48 @@ kbd {
   :root[data-theme="rain"] .card-hero::after,
   .rain-pet img { animation: none; }
 }
+
+/* ===================== Teachers' demo (school profile) ===================== */
+/* Arabic lessons inside an English UI: every paragraph picks its own direction */
+:root[data-school] :is(#main, .modal) :is(p, li, h1, h2, h3, h4, td, th, dd, .qstem, .fc-text, .opt-exp, .option .grow, .mnemo, .chat-msg, .bubble) {
+  unicode-bidi: plaintext;
+  text-align: start !important;
+}
+:root[data-school] :is(#main, .modal) :is(.badge, .eyebrow, .stat-value, .tabular) { unicode-bidi: isolate; }
+:root[data-school] .fc-face.front .fc-text { text-align: center !important; }
+
+.demo-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%),
+    var(--surface);
+}
+.demo-banner .h2 em { font-style: normal; color: var(--primary); }
+.demo-banner > .grow { position: relative; min-width: 260px; }
+.demo-glow {
+  position: absolute; inset: -40% -10% auto auto; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 30%, transparent), transparent 65%);
+  filter: blur(10px); animation: demoGlow 7s ease-in-out infinite alternate; pointer-events: none;
+}
+@keyframes demoGlow { to { transform: translate(-60px, 40px) scale(1.15); } }
+.demo-actions { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+.demo-actions .btn { justify-content: center; }
+.demo-live {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: #fff; background: linear-gradient(135deg, #e5484d, #f76b15);
+}
+.demo-live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: demoPulse 1.4s ease-in-out infinite; }
+@keyframes demoPulse { 50% { opacity: .25; transform: scale(.7); } }
+@media (max-width: 720px) { .demo-actions { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .demo-glow, .demo-live i { animation: none; } }
+:root[data-school] :is(ul, ol)[dir="rtl"] { padding-right: 1.2em !important; padding-left: 0 !important; }
+:root[data-school] table[dir="rtl"] :is(td, th) { text-align: right !important; }

@@ -1,5 +1,5 @@
 // Offline support: app shell precached, CDN libs + fonts cached on first use.
-const VERSION = "bignotes-v1.8.0";
+const VERSION = "bignotes-v1.9.0";
 const SHELL = [
   "./",
   "./index.html",
@@ -28,6 +28,8 @@ const SHELL = [
   "./js/intro.js",
   "./js/setup.js",
   "./js/profile.js",
+  "./js/wording.js",
+  "./js/demo.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

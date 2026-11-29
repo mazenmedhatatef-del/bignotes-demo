@@ -55,7 +55,35 @@ const PROFILES = {
       "Consistency is the best exercise prescription.",
     ],
   },
+  demo: {
+    id: "demo",
+    ns: "bignotes-demo",
+    name: "Champion",
+    field: "school",
+    german: false,
+    demo: true,
+    student: "Egyptian secondary-school (Thanaweya Amma) student",
+    tagline: "Every lesson, <b>exam-ready</b>.",
+    casesLabel: "Step-by-step problems",
+    casesShort: "Problems",
+    chips: ["PDF → MCQs", "Smart flashcards", "AI tutor", "Arabic & English"],
+    footer: "Live demo",
+    reference: "school",
+    // Fill in to show a "Get this for your center" button (international format, digits only, e.g. "201001234567")
+    contact: { whatsapp: "" },
+    lines: [
+      "Ten questions a day beat a hundred the night before.",
+      "Read it, test it, review it. That's the whole secret.",
+      "Every mistake today is a mark saved in the exam.",
+      "Short sessions, every day. That's how top scorers do it.",
+      "Your teacher explains it once. The app keeps it fresh.",
+      "One lesson today. Tomorrow you'll thank yourself.",
+      "Bubble sheet ready? Practise like it's the real exam.",
+    ],
+  },
 };
+// the demo lives at …/bignotes-demo/
+PROFILES["bignotes-demo"] = PROFILES.demo;
 
 function detect() {
   try {
@@ -71,3 +99,19 @@ export const PROFILE = detect();
 /** Namespaced storage key, e.g. key("settings") → "bignotes.settings" / "bignotes-lara.settings" */
 export const key = (k) => `${PROFILE.ns}.${k}`;
 export const isPhysio = PROFILE.field === "physio";
+export const isSchool = PROFILE.field === "school";
+
+// Demo: the center's name comes from the link (?center=El-Nour) and is remembered on this device.
+function readCenter() {
+  if (!PROFILE.demo) return "";
+  try {
+    const q = new URLSearchParams(location.search).get("center");
+    const clean = (q || "").replace(/[<>"'&`]/g, "").replace(/[-_+]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (clean) localStorage.setItem(key("center"), clean);
+    return localStorage.getItem(key("center")) || "";
+  } catch {
+    return "";
+  }
+}
+export const CENTER = readCenter();
+if (PROFILE.demo) PROFILE.footer = CENTER ? `Live demo for <b style="color:var(--primary)">${CENTER}</b>` : "Live demo";

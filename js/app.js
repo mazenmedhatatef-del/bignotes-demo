@@ -11,7 +11,7 @@ const NAV = [
   { group: "Practice" },
   { path: "qbank", label: "Question bank", short: "Qbank", icon: "questions", badge: "q" },
   { path: "cards", label: "Flashcards", short: "Cards", icon: "cards", badge: "due" },
-  { path: "cases", label: PROFILE.casesLabel, short: "Cases", icon: "case" },
+  { path: "cases", label: PROFILE.casesLabel, short: PROFILE.casesShort || "Cases", icon: "case" },
   { path: "match", label: "Match game", icon: "zap" },
   { group: "Tools" },
   { path: "focus", label: "Focus timer", icon: "timer" },
@@ -205,12 +205,22 @@ window.addEventListener("hashchange", () => takeSetupKey() && router());
 
 applyTheme();
 loadSurgena();
-router();
+if (PROFILE.field === "school") document.documentElement.dataset.school = "";
+if (PROFILE.demo) {
+  document.title = "BigNotes — Live demo";
+  const sub = document.querySelector(".brand-sub");
+  if (sub) sub.textContent = "Study OS · demo";
+}
+// the teachers' demo: school wording + ready-made sample lessons on first visit
+const ready = PROFILE.demo
+  ? Promise.all([import("./wording.js").then((m) => m.startSchoolWording()), import("./demo.js").then((m) => m.seedDemo())]).catch((e) => console.warn("demo seed", e))
+  : Promise.resolve();
+ready.then(router);
 import("./intro.js")
   .then((m) => m.runIntro())
   .catch(() => {})
   .then(() => import("./setup.js"))
-  .then((m) => m.needsSetup() && setTimeout(m.showSetup, 500))
+  .then((m) => !PROFILE.demo && m.needsSetup() && setTimeout(m.showSetup, 500))
   .catch(() => {});
 
 // Ask the browser to keep our data (important on iPad Safari)

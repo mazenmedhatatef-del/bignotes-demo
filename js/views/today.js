@@ -1,5 +1,5 @@
 import { db, settings, dayKey } from "../db.js";
-import { PROFILE } from "../profile.js";
+import { PROFILE, CENTER } from "../profile.js";
 import { icon, esc, ring, pct, daysUntil, fmtDuration, plural, greetingText, dailyLine, confetti, banner, german, $ } from "../ui.js";
 import { setTheme } from "../app.js";
 import { isDue, State, isMature } from "../fsrs.js";
@@ -106,6 +106,7 @@ export async function render(el) {
         <a class="icon-btn" href="#/settings" aria-label="Settings">${icon("settings")}</a>
       </div>
     </header>
+    ${PROFILE.demo ? demoBanner() : ""}
 
     <div class="grid grid-hero">
       <section class="card card-hero pad-lg" style="display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:260px">
@@ -273,4 +274,22 @@ function overallAcc(qs) {
     c += q.stats?.correct || 0;
   });
   return pct(c, a);
+}
+
+function demoBanner() {
+  const wa = PROFILE.contact?.whatsapp;
+  const msg = encodeURIComponent(`Hi Manzarlo, I saw the BigNotes demo${CENTER ? ` for ${CENTER}` : ""} and I'd like it for my students.`);
+  return `<section class="demo-banner card">
+    <div class="demo-glow" aria-hidden="true"></div>
+    <div class="grow stack-sm">
+      <div class="row wrap" style="gap:8px"><span class="demo-live"><i></i> Live demo</span>${CENTER ? `<span class="badge">Prepared for ${esc(CENTER)}</span>` : ""}</div>
+      <h2 class="h2">Your PDFs → exam practice, <em>in seconds</em>.</h2>
+      <p class="small muted" style="max-width:640px">Two sample lessons are loaded: <b>Physics</b> in English and <b>Biology</b> in Arabic. Students upload your lesson PDFs and the AI writes bubble-sheet MCQs with explanations, flashcards that repeat at the right time, step-by-step problems and a revision sheet.</p>
+    </div>
+    <div class="demo-actions">
+      <a class="btn primary" href="#/qbank">${icon("play", 16)} Try the sample quiz</a>
+      <a class="btn" href="#/library">${icon("library", 16)} See the lessons</a>
+      ${wa ? `<a class="btn" href="https://wa.me/${encodeURIComponent(wa)}?text=${msg}" target="_blank" rel="noopener">${icon("heart", 16)} Get this for your center</a>` : ""}
+    </div>
+  </section>`;
 }

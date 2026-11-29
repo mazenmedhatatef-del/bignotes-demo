@@ -24,8 +24,9 @@
     <link rel="stylesheet" href="css/app.css" />
     <script>
       try {
-        const who = new URLSearchParams(location.search).get("for") || (location.pathname.toLowerCase().split("/").includes("lara") ? "lara" : "");
-        const s = JSON.parse(localStorage.getItem((who === "lara" ? "bignotes-lara" : "bignotes") + ".settings") || "{}");
+        const segs = location.pathname.toLowerCase().split("/");
+        const who = new URLSearchParams(location.search).get("for") || (segs.includes("lara") ? "lara" : segs.includes("bignotes-demo") || segs.includes("demo") ? "demo" : "");
+        const s = JSON.parse(localStorage.getItem((who === "lara" ? "bignotes-lara" : who === "demo" ? "bignotes-demo" : "bignotes") + ".settings") || "{}");
         const legacy = { dark: "ocean", light: "ocean-light" };
         const pref = legacy[s.theme] || s.theme || (who === "lara" ? "rain" : "auto");
         document.documentElement.dataset.theme = pref === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "ocean-light" : "scrubs") : pref;

@@ -3,7 +3,7 @@
 // after the intro, and the message greets her every time she opens the app.
 import { settings } from "./db.js";
 import { esc, greetingText, dailyLine } from "./ui.js";
-import { PROFILE, key } from "./profile.js";
+import { PROFILE, key, CENTER } from "./profile.js";
 
 const SEEN = key("introSeen");
 const LAST = key("greetDay");
@@ -202,7 +202,7 @@ function fullIntro(name) {
         </svg>
         <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
           <span class="intro-word">${letters("bignotes")}<i class="intro-dot"></i></span></div>
-        <h1 class="intro-hi"><span class="hi-wave">Hi,</span> <span class="hi-name">${esc(name)}</span><span class="hi-period">.</span></h1>
+        <h1 class="intro-hi">${PROFILE.demo ? `<span class="hi-wave">Welcome to</span> <span class="hi-name">${esc(CENTER || "BigNotes")}</span>` : `<span class="hi-wave">Hi,</span> <span class="hi-name">${esc(name)}</span>`}<span class="hi-period">.</span></h1>
         <p class="intro-sub">Your lectures become questions, flashcards &amp; ${esc(PROFILE.casesLabel.toLowerCase())}.<br>${PROFILE.tagline}</p>
         <div class="intro-feats" aria-hidden="true">${PROFILE.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
         <button class="intro-go">Let's begin ${ARROW}</button>
@@ -309,6 +309,12 @@ export function runIntro({ force = false, message = false } = {}) {
     localStorage.setItem(SEEN, "1");
     if (PROFILE.message && !sessionStorage.getItem(MSG_SESSION)) return messageGreeting(name);
     return Promise.resolve();
+  }
+  // demo: the full show on every new visit, so each teacher sees it
+  const DEMO_SESSION = key("demoIntro");
+  if (PROFILE.demo && !sessionStorage.getItem(DEMO_SESSION)) {
+    sessionStorage.setItem(DEMO_SESSION, "1");
+    return fullIntro(name);
   }
   if (force || !localStorage.getItem(SEEN)) return fullIntro(name);
   if (PROFILE.message && !sessionStorage.getItem(MSG_SESSION)) return messageGreeting(name);

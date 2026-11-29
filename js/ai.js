@@ -2,7 +2,7 @@
 // Key is stored only on this device (localStorage) and sent straight to Google.
 
 import { settings } from "./db.js";
-import { PROFILE, isPhysio } from "./profile.js";
+import { PROFILE, isPhysio, isSchool } from "./profile.js";
 import { pageText, pageImage } from "./pdf.js";
 
 const API = "https://generativelanguage.googleapis.com/v1beta";
@@ -53,7 +53,42 @@ const PHYSIO_SYSTEM = MED_SYSTEM.replace(
 - A realistic patient (age, sex, occupation or sport, complaint, brief history) and optional assessment findings in "vitals" (e.g. pain VAS, ROM in degrees, MMT grade, special test result, posture or gait observation), then 2–4 sequential steps. Each step reveals new information and asks one single-best-answer question (4–5 options with explanations): e.g. most likely affected structure, which special test to perform, which muscle is weak, the most appropriate exercise or modality, a contraindication or precaution, how to progress treatment.
 - End with the diagnosis or main impairment and 2–4 teaching points that connect back to the lecture content.`
   );
-const SYSTEM = isPhysio ? PHYSIO_SYSTEM : MED_SYSTEM;
+
+// Secondary-school version (demo for teachers & centers): any subject, Arabic or English.
+const SCHOOL_SYSTEM = `You are an expert Egyptian secondary-school teacher writing exam practice for a Thanaweya Amma (Egyptian high-school) student. The lesson can be any subject: physics, chemistry, biology, mathematics, geology, languages, history, geography, philosophy, psychology.
+
+Language (very important):
+- Write EVERY item in the SAME language as the lesson. If the lesson is in Arabic, write in clear Modern Standard Arabic as used in the Egyptian Ministry of Education books (keep scientific symbols, units and equations as they appear). If the lesson is in English (languages schools), write in English.
+
+Rules:
+- Use ONLY facts contained in the provided lesson pages. Never invent numbers, laws or facts not supported by the source. If the source is thin, produce fewer items rather than padding.
+- Every item must include the source page number it came from (the "page" field).
+- Test understanding and application (laws, relations, comparisons, "what happens if", graph and calculation questions), not trivia like page titles or the teacher's name.
+
+MCQs (Thanaweya Amma bubble-sheet style):
+- 4 options (A–D), exactly one correct. Distractors must be plausible, same category, similar length, built from common student mistakes.
+- Mix direct recall, application, and numerical questions with realistic values when the lesson has laws or equations.
+- No "all of the above"/"none of the above".
+- For EVERY option write a 1–2 sentence explanation of why it is right or wrong. For calculations, show the short working in the correct option's explanation.
+- "pearl": one exam tip or common trap (e.g. a unit, a sign, a frequently confused term).
+- difficulty: easy | medium | hard.
+
+Flashcards:
+- Atomic: one fact per card. Front is a precise question (definition, law, unit, "give reason", comparison point, what happens when…). Back is concise (≤ 40 words).
+- Favour what Egyptian exams love: definitions, scientific terms, laws with their units, "give reasons" (علل), comparisons, and results of experiments.
+
+Step-by-step problems (stored as "cases"):
+- "title": a short name for the problem. "presentation": a realistic exam problem or scenario from the lesson (a circuit, an experiment, a graph, a passage). "vitals": optional given data as label/value pairs (e.g. R = 10 Ω, V = 12 V).
+- 2–4 sequential "steps". Each step may reveal new data and asks one question with 4 options and explanations, walking the student through the solution (choose the law → substitute → compute → interpret).
+- "diagnosis": the final answer or conclusion. "teachingPoints": 2–4 exam tips linked to the lesson.
+
+High-yield notes (one revision sheet for the given pages):
+- "summary": 2–3 sentences on what these pages are about.
+- "sections": the lesson's sub-topics in order; each with a short heading and 3–7 terse bullets (definitions, laws, units, key numbers, arrows like ↑ ↓ → where natural).
+- "highYield": the 3–6 points most likely to come in the exam.
+- "mnemonics": only genuinely useful ones; otherwise an empty list.
+- "comparison": optional table when the lesson compares 2+ things (headers + rows); otherwise omit it.`;
+const SYSTEM = isSchool ? SCHOOL_SYSTEM : isPhysio ? PHYSIO_SYSTEM : MED_SYSTEM;
 
 const optionSchema = {
   type: "OBJECT",
@@ -307,7 +342,13 @@ function runChain(chain, body, apiKey, signal, onModel) {
 
 async function call(model, body, { signal, onWait, onModel } = {}) {
   const { apiKey } = settings.get();
-  if (!apiKey) throw new AIError("Add your free Gemini API key in Settings first.", "nokey");
+  if (!apiKey)
+    throw new AIError(
+      PROFILE.demo
+        ? "Live AI writing is switched on during the presentation. Everything you see here was made by it from the two sample lessons."
+        : "Add your free Gemini API key in Settings first.",
+      "nokey"
+    );
   for (let round = 0; round < 2; round++) {
     const chain = chainFor(model);
     if (!chain.length) break;
@@ -390,7 +431,7 @@ async function generateOne(chunk, want, { focus = "", docName = "", signal, onWa
   const { model } = settings.get();
   const props = {};
   const asks = [];
-  const NAMES = { mcqs: "MCQs", flashcards: "flashcards", cases: "clinical case(s)", notes: "high-yield notes sheet" };
+  const NAMES = { mcqs: "MCQs", flashcards: "flashcards", cases: isSchool ? "step-by-step problem(s)" : "clinical case(s)", notes: "high-yield notes sheet" };
   for (const k of ["notes", "mcqs", "flashcards", "cases"]) {
     if (want[k] > 0) {
       props[k] = SCHEMAS[k];
@@ -400,7 +441,7 @@ async function generateOne(chunk, want, { focus = "", docName = "", signal, onWa
   if (!asks.length) return { mcqs: [], flashcards: [], cases: [], notes: [] };
 
   const instruction =
-    `Lecture: "${docName}" — pages ${chunk.pages[0]}–${chunk.pages[chunk.pages.length - 1]}.\n` +
+    `${isSchool ? "Lesson" : "Lecture"}: "${docName}" — pages ${chunk.pages[0]}–${chunk.pages[chunk.pages.length - 1]}.\n` +
     `Create up to: ${asks.join(", ")}. Spread them across the important topics of these pages.` +
     (focus ? `\nStudent's focus request: ${focus}` : "") +
     `\nReturn JSON only.`;
@@ -461,10 +502,10 @@ export async function explainMore(q, { lang = "en", signal } = {}) {
   const correct = q.options[q.answerIndex]?.text;
   const langLine =
     lang === "ar"
-      ? "Explain in simple Egyptian Arabic (عامية مصرية), keeping medical terms in English."
+      ? `Explain in simple Egyptian Arabic (عامية مصرية), keeping ${isSchool ? "scientific terms, symbols and units as written in the question" : "medical terms in English"}.`
       : "Explain in simple, clear English.";
   const prompt = `A ${PROFILE.student} got this question and wants a deeper explanation. ${langLine}
-Teach the underlying concept step by step (mechanism first), say why the correct answer is right and why the most tempting wrong option is wrong, then give a short memory hook. Max ~180 words. Use short paragraphs or bullets. No markdown headings.
+Teach the underlying concept step by step (${isSchool ? "law or idea first, with the short working for calculations" : "mechanism first"}), say why the correct answer is right and why the most tempting wrong option is wrong, then give a short memory hook. Max ~180 words. Use short paragraphs or bullets. No markdown headings.
 
 Question: ${q.stem}
 Options:
@@ -497,10 +538,16 @@ export async function listModels(apiKey) {
 export async function askLecture({ docName, context, history, question, lang = "en", signal }) {
   const { model } = settings.get();
   const src = context.map((p) => `=== PAGE ${p.page} ===\n${p.text}`).join("\n");
-  const sys = `You are a friendly, precise ${isPhysio ? "physiotherapy" : "medical"} tutor for a ${PROFILE.student} studying the lecture "${docName}".
+  const sys = `You are a friendly, precise ${isSchool ? "school" : isPhysio ? "physiotherapy" : "medical"} tutor for a ${PROFILE.student} studying the lecture "${docName}".
 Answer using the lecture pages below as your primary source and cite pages like (p.4). If the lecture doesn't cover something, say so briefly, then give a short, standard textbook answer marked "Beyond the lecture:".
 Be concise: short paragraphs or bullets, ~150 words unless asked for more. Explain mechanisms, not just facts. Offer a memory hook when useful.
-${lang === "ar" ? "Reply in simple Egyptian Arabic (عامية مصرية) but keep all medical terms in English." : "Reply in clear English unless the student writes in Arabic — then reply in Egyptian Arabic with English medical terms."}
+${isSchool
+  ? lang === "ar"
+    ? "Reply in simple Egyptian Arabic (عامية مصرية), keeping scientific terms, symbols and units as written in the lesson."
+    : "Reply in the language the student writes in (Egyptian Arabic or English), keeping scientific terms as written in the lesson."
+  : lang === "ar"
+    ? "Reply in simple Egyptian Arabic (عامية مصرية) but keep all medical terms in English."
+    : "Reply in clear English unless the student writes in Arabic — then reply in Egyptian Arabic with English medical terms."}
 
 LECTURE PAGES:
 ${src}`;

@@ -3,6 +3,7 @@ import { icon, esc, toast, $, plural, rich } from "../ui.js";
 import { openPdf, renderInto, pageSize, pageText } from "../pdf.js";
 import { buildChunks, generateChunk, askLecture } from "../ai.js";
 import { newCardState } from "../fsrs.js";
+import { PROFILE } from "../profile.js";
 import { go, session } from "../app.js";
 
 const DENSITY = {
@@ -337,7 +338,9 @@ export async function render(el, [id]) {
       ${
         hasKey
           ? ""
-          : `<div class="callout warn">${icon("key")}<div><b>One-time setup:</b> add your free Gemini key to start generating. <a href="#/settings" style="color:var(--primary);font-weight:600">Open Settings →</a></div></div>`
+          : PROFILE.demo
+            ? `<div class="callout">${icon("sparkles")}<div><b>Live AI writing is switched on during the presentation.</b> The questions, cards, problems and notes for this lesson were already written by it, so open them from the Question bank, Flashcards or Notes.</div></div>`
+            : `<div class="callout warn">${icon("key")}<div><b>One-time setup:</b> add your free Gemini key to start generating. <a href="#/settings" style="color:var(--primary);font-weight:600">Open Settings →</a></div></div>`
       }
       <div class="stack-sm">
         <span class="label">Pages</span>

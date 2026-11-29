@@ -94,6 +94,13 @@ export async function render(el) {
         </div>
       </section>
 
+      ${PROFILE.demo ? `<section class="card pad-lg" style="margin-top:16px">
+        <div class="row between wrap">
+          <div><h2 class="h3">Demo</h2><p class="small faint">Showing it to the next teacher? Reset clears everything tried here and reloads the two sample lessons.</p></div>
+          <button class="btn primary" id="resetDemo">${icon("reset", 16)} Reset demo</button>
+        </div>
+      </section>` : ""}
+
       <section class="card pad-lg stack" style="margin-top:16px">
         <h2 class="h3">Backup</h2>
         <p class="small faint">Everything lives on this iPad${usage ? ` (${usage})` : ""}. Export a backup now and then — or to move to another device.</p>
@@ -170,6 +177,13 @@ export async function render(el) {
       } catch (e) {
         msg.innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`;
       }
+    };
+    const rd = $("#resetDemo", el);
+    if (rd) rd.onclick = async () => {
+      rd.disabled = true;
+      await (await import("../demo.js")).resetDemo();
+      location.hash = "#/today";
+      location.reload();
     };
     $("#replayIntro", el).onclick = () => import("../intro.js").then((m) => m.runIntro({ force: true }));
     const rm = $("#readMsg", el);
