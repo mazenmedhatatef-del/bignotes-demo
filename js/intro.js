@@ -37,7 +37,7 @@ function loadLetterFont() {
   fontLoaded = true;
   const l = document.createElement("link");
   l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap";
+  l.href = "https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,800;0,900;1,400;1,500&display=swap";
   document.head.appendChild(l);
 }
 
@@ -70,7 +70,7 @@ function letterHTML({ quick = false } = {}) {
       <article class="letter" aria-label="A message from ${esc(PROFILE.from)}">
         <svg class="letter-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
         <div class="letter-salute">For ${esc(PROFILE.name)},</div>
-        <p class="letter-text"><span class="ghost" aria-hidden="true">${esc(PROFILE.message)}</span><span class="typed-wrap" aria-hidden="true"><span class="typed"></span><i class="caret"></i></span><span class="sr-only">${esc(PROFILE.message)}</span></p>
+        <p class="letter-text"><span class="ink" aria-hidden="true">${inkHTML(PROFILE.message)}</span><i class="quill" aria-hidden="true"></i><span class="sr-only">${esc(PROFILE.message)}</span></p>
         <div class="letter-closing">Always yours,</div>
         <div class="letter-sign"><span class="sig">${esc(PROFILE.from)}</span>
           <svg class="letter-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>
@@ -80,28 +80,54 @@ function letterHTML({ quick = false } = {}) {
     </div>`;
 }
 
-/** Types the message character by character; tap the letter to finish instantly. */
+/** Words stay unbreakable; each character is its own span so it can "ink" in. */
+function inkHTML(text) {
+  return text
+    .split(" ")
+    .map((w) => `<span class="w">${[...w].map((c) => `<span class="c">${esc(c)}</span>`).join("")}</span>`)
+    .join(" ");
+}
+
+/**
+ * Writes the message like wet ink: each character rises out of a soft blur in a
+ * lighter "fresh ink" tone that settles into the final colour, while a small warm
+ * quill-glow travels with the pen. Natural rhythm: pauses at commas, between words.
+ * Tap the letter to finish instantly.
+ */
 function typeMessage(scene, { delay = 0, speed = 34 } = {}) {
-  const out = scene.querySelector(".typed");
+  const chars = [...scene.querySelectorAll(".letter-text .c")];
+  const box = scene.querySelector(".letter-text");
+  const quill = scene.querySelector(".quill");
   const letter = scene.querySelector(".letter");
-  const text = PROFILE.message;
   let i = 0;
   let timer;
   let finished = false;
+  const moveQuill = (el) => {
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    quill.style.transform = `translate(${r.right - b.left}px, ${r.top - b.top + r.height * 0.62}px)`;
+  };
   const finish = () => {
     if (finished) return;
     finished = true;
     clearTimeout(timer);
-    out.textContent = text;
+    chars.forEach((c) => c.classList.add("on"));
     scene.classList.add("typed-done");
   };
   const tick = () => {
     if (finished) return;
+    const el = chars[i];
+    el.classList.add("on");
+    if (i === 0) scene.classList.add("writing");
+    moveQuill(el);
     i++;
-    out.textContent = text.slice(0, i);
-    if (i >= text.length) return finish();
-    const ch = text[i - 1];
-    const pause = ch === "," ? 260 : ch === "." ? 380 : ch === " " ? speed * 0.6 : speed + Math.random() * speed * 0.6;
+    if (i >= chars.length) return setTimeout(finish, 350);
+    const ch = el.textContent;
+    const nextStartsWord = chars[i].parentNode !== el.parentNode;
+    let pause = speed * (0.75 + Math.random() * 0.5);
+    if (nextStartsWord) pause += speed * 1.4;
+    if (ch === ",") pause += 300;
+    if (ch === "." || ch === "!") pause += 450;
     timer = setTimeout(tick, pause);
   };
   if (reduced()) finish();
@@ -174,7 +200,7 @@ function fullIntro(name) {
         setTimeout(() => scene.classList.add("seal-break"), 1100);
         setTimeout(() => scene.classList.add("flap-open"), 1600);
         setTimeout(() => scene.classList.add("letter-out"), 2300);
-        typeMessage(scene, { delay: 3300, speed: 36 });
+        typeMessage(scene, { delay: 3300, speed: 27 });
         const btn = el.querySelector(".letter-go");
         btn.onclick = () => launch(el, btn, resolve);
       }, 550);
@@ -209,7 +235,7 @@ function messageGreeting(name) {
     localStorage.setItem(LAST, today());
     const scene = el.querySelector(".letter-scene");
     requestAnimationFrame(() => scene.classList.add("letter-out"));
-    typeMessage(scene, { delay: 700, speed: 22 });
+    typeMessage(scene, { delay: 800, speed: 15 });
     const btn = el.querySelector(".letter-go");
     btn.onclick = () => launch(el, btn, resolve);
     el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === "Escape") && launch(el, btn, resolve));

@@ -3274,3 +3274,85 @@ kbd {
   .letter-text { font-size: 1.35rem; }
   .letter-closing { margin-top: 14px; }
 }
+
+/* ============================================================
+   LETTER TYPE: Playfair Display (classical romance) + wet-ink writing
+   ============================================================ */
+.letter-salute {
+  font-family: "Playfair Display", "Didot", "Bodoni 72", Georgia, serif;
+  font-style: normal;
+  font-weight: 900;
+  font-size: clamp(2.3rem, 5.6vw, 3.2rem);
+  letter-spacing: -0.015em;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+.letter-text {
+  position: relative;
+  display: block;
+  font-family: "Playfair Display", "Didot", "Bodoni 72", Georgia, serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 3.1vw, 1.7rem);
+  line-height: 1.55;
+  letter-spacing: 0.002em;
+  text-shadow: none;
+}
+.letter-text .w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.letter-text .c {
+  display: inline-block;
+  opacity: 0;
+  color: #b07a45; /* fresh ink */
+  filter: blur(6px);
+  transform: translateY(0.22em) scale(1.12);
+  transform-origin: 50% 80%;
+  transition:
+    opacity 0.45s ease,
+    filter 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    color 1.4s ease 0.25s;
+}
+.letter-text .c.on {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  color: var(--ink);
+}
+/* the quill: a small warm glow travelling with the pen */
+.quill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -2px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 190, 1) 0%, rgba(240, 180, 90, 0.75) 35%, rgba(200, 120, 40, 0) 70%);
+  box-shadow: 0 0 18px 6px rgba(255, 190, 100, 0.45);
+  opacity: 0;
+  transition: transform 0.09s linear, opacity 0.4s ease;
+}
+.writing .quill {
+  opacity: 1;
+}
+.typed-done .quill {
+  opacity: 0;
+}
+.letter-closing {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+}
+@media (max-height: 720px) {
+  .letter-text { font-size: 1.2rem; line-height: 1.5; }
+  .letter-salute { font-size: 2rem; margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter-text .c { transition: none; }
+  .quill { display: none; }
+}
