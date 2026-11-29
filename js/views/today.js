@@ -166,7 +166,7 @@ export async function render(el) {
                   return `<div class="list-item" style="padding:12px 0">
                   <span class="dot" style="background:${s.color}"></span>
                   <div class="grow"><div style="font-weight:600">${esc(s.name)}</div>
-                  <div class="xs faint">${new Date(s.examDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${left ? ` · pace <b style="color:var(--text-2)">${perDay}/day</b> to cover ${left} new items` : " · all material seen"}</div></div>
+                  <div class="xs faint">${new Date(s.examDate).toLocaleDateString(document.documentElement.lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short" })}${left ? ` · pace <b style="color:var(--text-2)">${perDay}/day</b> to cover ${left} new items` : " · all material seen"}</div></div>
                   <div style="text-align:right"><div class="stat-value" style="font-size:1.4rem;color:${d <= 7 ? "var(--danger)" : d <= 21 ? "var(--warning)" : "var(--text)"}">${d}</div><div class="xs faint">days</div></div></div>`;
                 })
                 .join("")}</div>`

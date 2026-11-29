@@ -8,6 +8,8 @@
 /* students and demo visitors do not upload or generate: content comes from the teacher */
 :root:is([data-role="student"], [data-role="demo"], [data-role="pack"]) :is(#add, #addPresets, #bulk, #drop, #delSub, #edit, [data-del], .gen-panel [data-tab="gen"]) { display: none !important; }
 :root:not([data-role="author"]) .author-only { display: none !important; }
+/* public links (demo, lesson link) have no AI key: hide what would need one */
+:root:is([data-role="demo"], [data-role="pack"]) .ai-only { display: none !important; }
 .pack-banner { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 20px 24px; margin-bottom: 20px; border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border)); }
 .pack-banner > .grow { flex: 1 1 240px; min-width: 0; }
 .pack-banner .demo-actions { flex: 1 1 200px; }
@@ -95,3 +97,8 @@ code.code { font-family: Consolas, ui-monospace, monospace; letter-spacing: .08e
 .exam-timer.low { background: var(--danger); color: #fff; }
 .page.narrow { max-width: 760px; margin-inline: auto; }
 .lesson-card .h3 { overflow-wrap: anywhere; }
+
+:root:is([data-role="demo"], [data-role="pack"]) .reader { grid-template-columns: minmax(0, 1fr); }
+
+.quiz .card-hero > .grow { flex: 1 1 220px; min-width: 0; }
+.quiz .card-hero > .grow .row.wrap { flex-wrap: wrap; }

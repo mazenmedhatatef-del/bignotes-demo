@@ -61,13 +61,13 @@ export async function render(el, [id]) {
         </div>
         <button class="icon-btn" id="zout" aria-label="Zoom out">${icon("zoomOut")}</button>
         <button class="icon-btn" id="zin" aria-label="Zoom in">${icon("zoomIn")}</button>
-        <button class="btn sm sheet-toggle" id="sheetAsk" aria-controls="panel">${icon("lightbulb", 16)} Ask</button>
-        <button class="btn primary sm sheet-toggle" id="sheet" aria-controls="panel">${icon("sparkles", 16)} Generate</button>
+        <button class="btn sm sheet-toggle ai-only" id="sheetAsk" aria-controls="panel">${icon("lightbulb", 16)} Ask</button>
+        <button class="btn primary sm sheet-toggle ai-only" id="sheet" aria-controls="panel">${icon("sparkles", 16)} Generate</button>
         <button class="icon-btn ${state.dim ? "active" : ""}" id="dim" aria-label="Night reading" aria-pressed="${state.dim}">${icon("moon")}</button>
       </div>
       <div class="reader-scroll" id="scroll"></div>
     </section>
-    <aside class="gen-panel" id="panel" aria-label="Generate study material"></aside>
+    <aside class="gen-panel ai-only" id="panel" aria-label="Generate study material"></aside>
   </div>`;
 
   // ---------- PDF ----------

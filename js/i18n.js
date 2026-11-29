@@ -78,6 +78,15 @@ export const AR = {
   "Your PDFs → exam practice,": "مذكراتك ← تدريب امتحانات،", "in seconds": "في ثواني", "Prepared for": "متجهّز لـ",
   "Lesson": "الدرس", Champion: "يا بطل", "Answer": "الإجابة", "Lessons": "الدروس",
   "Two sample lessons are loaded: Physics in English and Biology in Arabic. Students upload your lesson PDFs and the AI writes bubble-sheet MCQs with explanations, flashcards that repeat at the right time, step-by-step problems and a revision sheet.": "فيه درسين عينة: فيزياء بالإنجليزي وأحياء بالعربي. المدرس يرفع مذكرته والذكاء الاصطناعي يكتب أسئلة بابل شيت بشرحها، وكروت بتتكرر في الوقت الصح، ومسائل خطوة بخطوة، وورقة مراجعة.",
+  // quiz results, cards, misc
+  "See results": "شوف النتيجة", "Quiz complete": "خلصت", "Excellent.": "ممتاز!", "Solid work.": "شغل جامد.", "Getting there.": "قربت.",
+  "Good — now you know what to review.": "كويس، كده عرفت تراجع إيه.", "Back to bank": "رجوع لبنك الأسئلة", "By topic": "حسب الجزء",
+  "Tip:": "نصيحة:", Keys: "أزرار", "Timed exam: 72 seconds per question, answers revealed at the end.": "امتحان بوقت: ٧٢ ثانية لكل سؤال، والإجابات في الآخر.",
+  "End quiz": "إنهاء", "End review": "إنهاء المراجعة", "Answer options": "الاختيارات", "Tap to show answer": "دوس عشان تشوف الإجابة",
+  "Answer shown": "الإجابة ظاهرة", "Reset timer": "إعادة المؤقت", "Skip to next phase": "المرحلة اللي بعدها",
+  "Tip: turn on Do Not Disturb. The screen stays awake while the timer runs.": "نصيحة: شغّل «عدم الإزعاج». الشاشة هتفضل منوّرة طول ما المؤقت شغال.",
+  "all material seen": "شفت كل الدروس", "Study activity over the last 22 weeks": "مذاكرتك آخر ٢٢ أسبوع", Main: "القائمة",
+  "Tap an answer": "اختار إجابة", "Delete sheet": "حذف الملخص", "Edit card": "تعديل الكارت", "Delete card": "حذف الكارت", "Suspend card": "إيقاف الكارت",
 };
 
 
@@ -113,6 +122,15 @@ const PATTERNS = [
   [/^(\d+)d$/, (m) => `${m[1]} يوم`],
   [/^Prepared for (.+)$/, (m) => `متجهّز لـ ${m[1]}`],
   [/^focused today · (\d+) rounds? this session$/, (m) => `ركّزت النهارده · ${m[1]} جولة`],
+  [/^Correct answer: ([A-E])$/, (m) => `الإجابة الصح: ${m[1]}`],
+  [/^(\d+)m · (\d+)s per question$/, (m) => `${m[1]} دقيقة · ${m[2]} ثانية للسؤال`],
+  [/^Retry (\d+) wrong$/, (m) => `أعد الـ${m[1]} الغلط`],
+  [/^You: ([A-E])\. ([\s\S]+)$/, (m) => `إجابتك: ${m[1]}. ${m[2]}`],
+  [/^(\d+) done$/, (m) => `${m[1]} خلصوا`],
+  [/^(\d+)\/day$/, (m) => `${m[1]} في اليوم`],
+  [/^to cover (\d+) new items$/, (m) => `عشان تخلّص ${m[1]} جديد`],
+  [/^([\d\u0660-\u0669]+ [^·]+) · pace$/, (m) => `${m[1]} · المعدل`],
+  [/^Tap an answer · (.+)$/, () => "اختار إجابة · × تشطب اختيار"],
 ];
 
 export function t(s) {

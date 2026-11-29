@@ -45,12 +45,7 @@ export async function render(el) {
         <button class="btn primary lg" id="toggle" style="min-width:180px;min-height:64px;font-size:1.1rem">${T.running ? icon("pause") + " Pause" : icon("play") + " Start"}</button>
         <button class="icon-btn" id="skip" aria-label="Skip to next phase" style="border:1px solid var(--border-strong);width:56px;height:56px">${icon("right")}</button>
       </div>
-      <div class="card flat" style="padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;max-width:520px">
-        <span class="small" style="font-weight:600">${icon("pulse", 16, 'style="display:inline;vertical-align:-3px;color:var(--primary)"')} Study soundtrack · Mac DeMarco</span>
-        <a class="btn sm" href="https://open.spotify.com/search/Mac%20DeMarco" target="_blank" rel="noopener">Spotify</a>
-        <a class="btn sm" href="https://music.apple.com/search?term=Mac%20DeMarco" target="_blank" rel="noopener">Apple Music</a>
-      </div>
-      <p class="xs faint" style="max-width:420px">Tip: put the iPad in Do Not Disturb. The screen stays awake while the timer runs.</p>
+      <p class="xs faint" style="max-width:420px">Tip: turn on Do Not Disturb. The screen stays awake while the timer runs.</p>
     </div>
   </div>`;
 

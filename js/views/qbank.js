@@ -285,10 +285,10 @@ export async function renderQuiz(el) {
             <div class="stack-sm" style="margin-top:10px">${q.options
               .map((o, k) => (k === q.answerIndex || k === a ? "" : `<div class="small"><b>${L[k]}.</b> <span class="muted">${esc(o.explanation)}</span></div>`))
               .join("")}</div></details>
-          ${q.pearl ? `<div class="pearl">${icon("lightbulb", 14, 'style="display:inline;vertical-align:-2px;color:var(--warning)"')} <b>Pearl:</b> ${esc(q.pearl)}</div>` : ""}
+          ${q.pearl ? `<div class="pearl">${icon("lightbulb", 14, 'style="display:inline;vertical-align:-2px;color:var(--warning)"')} <b>Tip:</b> ${esc(q.pearl)}</div>` : ""}
           <div class="row wrap" style="margin-top:14px;gap:8px">
-            <button class="btn sm" id="more" data-lang="en">${icon("sparkles", 14)} Explain more</button>
-            <button class="btn sm" id="moreAr" data-lang="ar">${icon("sparkles", 14)} اشرحلي بالعربي</button>
+            <button class="btn sm ai-only" id="more" data-lang="en">${icon("sparkles", 14)} Explain more</button>
+            <button class="btn sm ai-only" id="moreAr" data-lang="ar">${icon("sparkles", 14)} اشرحلي بالعربي</button>
           </div>
           <div id="moreOut" class="small" style="margin-top:10px;line-height:1.65"></div>
         </div>`

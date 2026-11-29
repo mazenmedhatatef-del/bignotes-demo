@@ -294,7 +294,31 @@ const ready = Promise.all([
 ])
   .catch((e) => console.warn("startup", e))
   .then(startI18n);
-ready.then(() => (packError ? showPackError() : router()));
+ready.then(() => {
+  if (packError) return showPackError();
+  if (ROLE === "pack") packHome();
+  router();
+});
+// a lesson link added to the Home Screen must reopen the same lesson (iOS gives the icon its own storage)
+function packHome() {
+  const m = packMeta();
+  if (m?.title) document.title = m.title;
+  try {
+    const url = new URL(`./?lesson=${encodeURIComponent(PROFILE.pack)}`, location.href).href;
+    const man = {
+      name: m?.title || "BigNotes",
+      short_name: (m?.teacher || "BigNotes").slice(0, 24),
+      description: m?.message || "BigNotes",
+      start_url: url,
+      scope: new URL("./", location.href).href,
+      display: "standalone",
+      background_color: "#021024",
+      theme_color: "#021024",
+      icons: [192, 512].map((n) => ({ src: new URL(`assets/icon-${n}.png`, location.href).href, sizes: `${n}x${n}`, type: "image/png" })),
+    };
+    document.querySelector('link[rel="manifest"]').href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" }));
+  } catch {}
+}
 // students: refresh lessons when coming back to the app
 if (ROLE === "student")
   document.addEventListener("visibilitychange", () => {
